@@ -1,0 +1,237 @@
+---
+title: "Diagrama de Pareto em R: por onde começar a reduzir mortes evitáveis na infância"
+subtitle: "Priorização de causas com ggplot2 e dados do DataSUS"
+description: "Como construir um diagrama de Pareto em R e quando a regra 80/20 funciona, com os óbitos evitáveis de menores de 5 anos"
+author: "Wellington Santos Souza"
+date: "2026-12-27"
+format:
+  html:
+    code-fold: true
+    code-summary: "Ver o código"
+execute:
+  freeze: true
+  message: false
+  warning: false
+categories: [r, ggplot2, gestão da qualidade, Pareto, DataSUS, saúde pública]
+---
+
+::: callout-note
+## Série: ferramentas da qualidade com dados reais
+
+[Diagrama de Ishikawa](causa-efeito.qmd) · [Diagrama de Pareto](ferramenta-pareto.qmd) · [Carta de controle](ferramenta-carta-controle.qmd) · [Histograma](ferramenta-histograma.qmd)
+:::
+
+# O que é
+
+O **diagrama de Pareto** responde a uma pergunta de gestão: *por onde começar?* Ele junta dois elementos:
+
+-   **Barras**, com as causas da mais para a menos frequente.
+-   **Uma linha**, com o percentual acumulado.
+
+A ideia vem do economista Vilfredo Pareto e foi levada à gestão da qualidade por Joseph Juran: em muitos problemas, **poucas causas respondem pela maior parte dos casos**. É a conhecida regra 80/20. Ela é uma tendência, não uma lei, e este post mostra isso.
+
+# O problema de exemplo
+
+De 2023 a 2025, quantas mortes de crianças menores de 5 anos poderiam ter sido evitadas no Brasil, e em que tipo de cuidado?
+
+O DataSUS classifica esses óbitos segundo a **Lista Brasileira de Causas de Mortes Evitáveis** por intervenções do SUS. Cada causa é ligada à ação que poderia reduzi-la.
+
+A função abaixo envia o formulário do **TabNet**, a página de consultas do DataSUS. O resultado fica salvo em um arquivo, para não repetir a coleta.
+
+```{r}
+library(tidyverse)
+library(curl)
+library(xml2)
+
+codificar <- function(texto) {
+  bytes <- iconv(texto, "UTF-8", "latin1", toRaw = TRUE)[[1]]
+  paste0("%", toupper(as.character(bytes)), collapse = "")
+}
+
+# converte códigos HTML, como &atilde;, em letras
+texto_limpo <- function(x) {
+  map_chr(x, \(n) xml_text(read_html(paste0("<p>", n, "</p>"))))
+}
+
+consultar_tabnet <- function(base, prefixo, linha, coluna, conteudo, anos, filtros = NULL) {
+  campos <- c(
+    Linha = linha, Coluna = coluna, Incremento = conteudo,
+    setNames(sprintf("%s%02d.dbf", prefixo, anos %% 100), rep("Arquivos", length(anos))),
+    filtros, formato = "prn", mostre = "Mostra"
+  )
+  corpo <- paste(map_chr(names(campos), codificar), map_chr(campos, codificar),
+                 sep = "=", collapse = "&")
+  resposta <- curl_fetch_memory(
+    paste0("http://tabnet.datasus.gov.br/cgi/tabcgi.exe?", base, ".def"),
+    new_handle(postfields = corpo, timeout = 120)
+  )
+  linhas <- rawToChar(resposta$content) |>
+    iconv("latin1", "UTF-8") |>
+    str_split_1("\r?\n") |>
+    str_subset('^"')
+  tabela <- read_delim(I(linhas), delim = ";", na = "-", show_col_types = FALSE)
+  tabela |>
+    set_names(c("categoria", texto_limpo(names(tabela))[-1])) |>
+    filter(categoria != "Total") |>
+    mutate(across(-categoria, \(x) replace_na(as.numeric(x), 0)))
+}
+```
+
+```{r}
+arquivo <- "obitos_evitaveis.csv"
+if (!file.exists(arquivo)) {
+  consultar_tabnet("sim/cnv/evita10br", "evitabr", "Causas_evitáveis", "Faixa_Etária",
+                   "Óbitos_p/Residênc", 2023:2025) |>
+    mutate(categoria = texto_limpo(categoria)) |>
+    select(categoria, obitos = Total) |>
+    write_csv(arquivo)
+}
+obitos <- read_csv(arquivo, show_col_types = FALSE)
+
+# grupos começam com número; causas específicas, com pontos
+evitaveis <- obitos |>
+  mutate(grupo = if_else(str_detect(categoria, "^\\d"), str_extract(categoria, "^[\\d.]+"), NA)) |>
+  fill(grupo) |>
+  filter(str_detect(grupo, "^1\\.\\d"))
+
+grupos <- evitaveis |> filter(str_detect(categoria, "^\\d"))
+especificas <- evitaveis |> filter(!str_detect(categoria, "^\\d"))
+stopifnot(sum(grupos$obitos) == sum(especificas$obitos))
+
+num <- function(x) format(x, big.mark = ".", decimal.mark = ",")
+br <- function(x) format(round(x, 1), nsmall = 1, decimal.mark = ",")
+total <- sum(obitos$obitos[str_detect(obitos$categoria, "^[123]\\. ")])
+cat("Óbitos de menores de 5 anos:", num(total),
+    "\nPor causas evitáveis:", num(sum(grupos$obitos)),
+    paste0("(", br(100 * sum(grupos$obitos) / total), "%)"))
+```
+
+Quase dois em cada três óbitos foram classificados como evitáveis.
+
+# Construindo o diagrama
+
+A função ordena as causas, calcula o acumulado e desenha os dois elementos. Serve para qualquer tabela com uma causa e uma contagem.
+
+```{r}
+#| code-fold: false
+diagrama_pareto <- function(dados, causa, contagem, titulo, subtitulo, quebra = 16) {
+  dados <- dados |>
+    arrange(desc({{ contagem }})) |>
+    mutate(rotulo = fct_inorder(str_wrap({{ causa }}, quebra)),
+           acumulado = cumsum({{ contagem }}) / sum({{ contagem }}))
+  maximo <- sum(pull(dados, {{ contagem }}))
+
+  ggplot(dados, aes(rotulo)) +
+    geom_col(aes(y = {{ contagem }}), fill = "#1F4E79", width = 0.75) +
+    geom_hline(yintercept = 0.8 * maximo, linetype = "dashed", colour = "grey50") +
+    geom_line(aes(y = acumulado * maximo, group = 1), colour = "#C0504D", linewidth = 0.9) +
+    geom_point(aes(y = acumulado * maximo), colour = "#C0504D", size = 2) +
+    geom_text(aes(y = acumulado * maximo, label = paste0(round(100 * acumulado), "%")),
+              vjust = -0.9, size = 3.3, colour = "#C0504D") +
+    scale_y_continuous(
+      labels = scales::label_number(big.mark = ".", decimal.mark = ","),
+      sec.axis = sec_axis(~ . / maximo, name = "% acumulado", labels = scales::label_percent()),
+      expand = expansion(c(0, 0.08))
+    ) +
+    labs(title = titulo, subtitle = subtitulo, x = NULL, y = "Óbitos",
+         caption = "Fonte: DataSUS/SIM. A linha tracejada marca 80%. Elaboração própria.") +
+    theme_minimal() +
+    theme(panel.grid.major.x = element_blank(), panel.grid.minor = element_blank())
+}
+```
+
+```{r}
+#| fig-alt: "Diagrama de Pareto dos óbitos evitáveis por tipo de cuidado. Atenção à mulher na gestação lidera, seguida de atenção ao recém-nascido, diagnóstico e tratamento, promoção da saúde, atenção ao parto e imunização."
+#| fig-width: 9
+#| fig-height: 5
+nomes <- c("1.1." = "Imunização", "1.2.1" = "Atenção na gestação", "1.2.2" = "Atenção no parto",
+           "1.2.3" = "Atenção ao recém-nascido", "1.3." = "Diagnóstico e tratamento",
+           "1.4." = "Promoção da saúde")
+
+grupos |>
+  mutate(cuidado = nomes[grupo]) |>
+  diagrama_pareto(cuidado, obitos,
+                  "A gestação lidera, mas nenhum tipo de cuidado domina sozinho",
+                  "Óbitos evitáveis de menores de 5 anos por tipo de cuidado, 2023 a 2025")
+```
+
+A **atenção à mulher na gestação** lidera, com 37% dos óbitos evitáveis. Somada à atenção ao recém-nascido, chega a 58%.
+
+Mas a regra 80/20 **não aparece** aqui: são necessários quatro dos seis tipos de cuidado para passar de 80%. A linha sobe devagar, sinal de que o problema está espalhado.
+
+Há outra leitura útil. Gestação, parto e cuidado com o recém-nascido somam **69%** dos óbitos evitáveis. São três etapas seguidas da mesma linha de cuidado.
+
+# Descendo um nível
+
+Quando as categorias são poucas e amplas, a concentração fica escondida. Repito a conta com as causas específicas da lista.
+
+```{r}
+detalhe <- especificas |>
+  filter(obitos > 0) |>
+  arrange(desc(obitos)) |>
+  mutate(acumulado = cumsum(obitos) / sum(obitos))
+corte <- which(detalhe$acumulado >= 0.8)[1]
+
+cat("Causas específicas com óbitos:", nrow(detalhe),
+    "\nCausas que somam 80% dos óbitos:", corte,
+    paste0("(", round(100 * corte / nrow(detalhe)), "% das causas)"))
+```
+
+```{r}
+#| fig-alt: "Gráfico de barras com as dez causas específicas mais frequentes de óbitos evitáveis em menores de 5 anos. A primeira são infecções do período neonatal."
+#| fig-width: 9
+#| fig-height: 5
+legiveis <- c(
+  "Infecç per neonatal" = "Infecções do período neonatal",
+  "recém-nascido afet afecções maternas" = "Doenças maternas que afetam o bebê",
+  "compl matern gravid" = "Complicações maternas da gravidez",
+  "Pneumonia" = "Pneumonia",
+  "Transt respir cardiovasc" = "Transtornos respiratórios e cardiovasculares neonatais",
+  "angústia respiratória" = "Síndrome da angústia respiratória",
+  "Transt gest curta" = "Prematuridade e baixo peso",
+  "Hipóxia intrauterina" = "Falta de oxigênio antes ou durante o parto",
+  "Outros riscos acidentais" = "Riscos acidentais à respiração",
+  "compl placenta" = "Complicações da placenta e das membranas"
+)
+traduzir <- function(x) {
+  achado <- map_chr(x, \(t) {
+    i <- which(str_detect(t, fixed(names(legiveis))))
+    if (length(i) == 1) legiveis[[i]] else NA_character_
+  })
+  stopifnot(!anyNA(achado))
+  achado
+}
+
+detalhe |>
+  slice_head(n = 10) |>
+  mutate(causa = traduzir(categoria)) |>
+  ggplot(aes(obitos, fct_reorder(causa, obitos))) +
+  geom_col(fill = "#1F4E79", width = 0.7) +
+  geom_text(aes(label = num(obitos)), hjust = -0.15, size = 3.5) +
+  scale_x_continuous(expand = expansion(c(0, 0.12))) +
+  labs(title = "As dez causas específicas mais frequentes",
+       subtitle = "Óbitos evitáveis de menores de 5 anos, 2023 a 2025",
+       x = NULL, y = NULL, caption = "Fonte: DataSUS/SIM. Elaboração própria.") +
+  theme_minimal() +
+  theme(axis.text.x = element_blank(), panel.grid = element_blank())
+```
+
+Agora o padrão aparece: **18 das 81 causas (22%) somam 80% dos óbitos evitáveis**. As dez do gráfico já respondem por 61%.
+
+No topo estão as infecções do período neonatal e as doenças maternas que afetam o bebê. Se eu tivesse de escolher onde investigar primeiro, começaria por elas.
+
+# Como usar bem
+
+-   **Escolha o nível de detalhe com cuidado.** Categorias amplas demais escondem a concentração, e detalhadas demais pulverizam o problema.
+-   **Frequência não é tudo.** Uma causa menos comum pode ser mais fácil ou mais barata de resolver.
+-   **Pareto prioriza, não explica.** Para investigar o porquê, combine com o [diagrama de Ishikawa](causa-efeito.qmd).
+
+# Limites
+
+-   "Evitável" é uma classificação por tipo de causa. Não significa que cada morte, individualmente, teria sido evitada.
+-   Os dados contam óbitos, e não taxas. Servem para priorizar causas no país, não para comparar lugares.
+-   O preenchimento da causa na declaração de óbito pode ter erros.
+
+# Referência
+
+BRASIL. Ministério da Saúde. DataSUS. [Óbitos por causas evitáveis em menores de 5 anos](http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sim/cnv/evita10br.def). Dados finais até 2025.

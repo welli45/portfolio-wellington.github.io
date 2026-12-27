@@ -1,0 +1,213 @@
+---
+title: "Carta de controle em R: como os dados mostraram o impacto da pandemia na mortalidade materna"
+subtitle: "Controle estatístico de processo com dados mensais do DataSUS"
+description: "Como construir uma carta de controle em R para separar variação normal de sinal de alerta, com a mortalidade materna de 2013 a 2025"
+author: "Wellington Santos Souza"
+date: "2026-12-27"
+format:
+  html:
+    code-fold: true
+    code-summary: "Ver o código"
+execute:
+  freeze: true
+  message: false
+  warning: false
+categories: [r, ggplot2, gestão da qualidade, carta de controle, DataSUS, saúde pública]
+---
+
+::: callout-note
+## Série: ferramentas da qualidade com dados reais
+
+[Diagrama de Ishikawa](causa-efeito.qmd) · [Diagrama de Pareto](ferramenta-pareto.qmd) · [Carta de controle](ferramenta-carta-controle.qmd) · [Histograma](ferramenta-histograma.qmd)
+:::
+
+# O que é
+
+Todo indicador oscila. A pergunta difícil é: **esta variação é normal ou algo mudou?** A **carta de controle**, criada por Walter Shewhart nos anos 1920, responde com três linhas:
+
+-   A **linha central**, que é a média do processo.
+-   Os **limites superior e inferior**, em geral a três desvios-padrão da média.
+
+Pontos dentro dos limites indicam **causas comuns**, a oscilação esperada. Pontos fora indicam **causas especiais**, que merecem investigação. Os limites vêm do próprio processo; não são metas.
+
+# O problema de exemplo
+
+Acompanho a **razão de mortalidade materna**: óbitos maternos para cada 100 mil nascidos vivos, mês a mês, de 2013 a 2025. O numerador vem do SIM e o denominador, do SINASC, ambos do DataSUS.
+
+A função abaixo envia o formulário do **TabNet**, a página de consultas do DataSUS. O resultado fica salvo em um arquivo, para não repetir a coleta.
+
+```{r}
+library(tidyverse)
+library(curl)
+library(xml2)
+
+codificar <- function(texto) {
+  bytes <- iconv(texto, "UTF-8", "latin1", toRaw = TRUE)[[1]]
+  paste0("%", toupper(as.character(bytes)), collapse = "")
+}
+
+# converte códigos HTML, como &atilde;, em letras
+texto_limpo <- function(x) {
+  map_chr(x, \(n) xml_text(read_html(paste0("<p>", n, "</p>"))))
+}
+
+consultar_tabnet <- function(base, prefixo, linha, coluna, conteudo, anos, filtros = NULL) {
+  campos <- c(
+    Linha = linha, Coluna = coluna, Incremento = conteudo,
+    setNames(sprintf("%s%02d.dbf", prefixo, anos %% 100), rep("Arquivos", length(anos))),
+    filtros, formato = "prn", mostre = "Mostra"
+  )
+  corpo <- paste(map_chr(names(campos), codificar), map_chr(campos, codificar),
+                 sep = "=", collapse = "&")
+  resposta <- curl_fetch_memory(
+    paste0("http://tabnet.datasus.gov.br/cgi/tabcgi.exe?", base, ".def"),
+    new_handle(postfields = corpo, timeout = 120)
+  )
+  linhas <- rawToChar(resposta$content) |>
+    iconv("latin1", "UTF-8") |>
+    str_split_1("\r?\n") |>
+    str_subset('^"')
+  tabela <- read_delim(I(linhas), delim = ";", na = "-", show_col_types = FALSE)
+  tabela |>
+    set_names(c("categoria", texto_limpo(names(tabela))[-1])) |>
+    filter(categoria != "Total") |>
+    mutate(across(-categoria, \(x) replace_na(as.numeric(x), 0)))
+}
+```
+
+```{r}
+nomes_meses <- c("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")
+por_mes <- function(tabela) {
+  tabela |>
+    mutate(categoria = texto_limpo(categoria)) |>
+    filter(str_detect(categoria, "/")) |>
+    transmute(ano = as.integer(str_extract(categoria, "\\d{4}")),
+              mes = match(str_to_lower(str_sub(str_remove(categoria, "^[. ]+"), 1, 3)), nomes_meses),
+              n = Total)
+}
+
+arquivo <- "mortalidade_materna_mensal.csv"
+if (!file.exists(arquivo)) {
+  obitos <- consultar_tabnet("sim/cnv/mat10br", "matbr", "Ano/mês_do_Óbito",
+                             "Tipo_causa_obstétr", "Óbitos_maternos", 2013:2025) |>
+    por_mes() |> rename(obitos = n)
+  # a consulta de nascimentos é pesada: um ano por vez
+  nascidos <- map(2013:2025, \(a) {
+    consultar_tabnet("sinasc/cnv/nvbr", "nvbr", "Ano/mês_do_nascimento", "Sexo",
+                     "Nascim_p/resid.mãe", a) |> por_mes()
+  }) |>
+    list_rbind() |> rename(nascidos = n)
+  inner_join(obitos, nascidos, by = c("ano", "mes")) |> write_csv(arquivo)
+}
+
+materna <- read_csv(arquivo, show_col_types = FALSE) |>
+  mutate(data = as.Date(sprintf("%d-%02d-01", ano, mes)),
+         razao = 1e5 * obitos / nascidos)
+stopifnot(nrow(materna) == 13 * 12, !anyNA(materna))
+br <- function(x) format(round(x, 1), nsmall = 1, decimal.mark = ",")
+```
+
+# Construindo a carta
+
+Como o indicador é uma contagem de eventos raros dividida por uma população, uso a **carta u**, baseada na distribuição de Poisson. Os limites mudam um pouco a cada mês, porque dependem do número de nascimentos.
+
+A escolha mais importante é o **período de referência**. Uso 2015 a 2019, antes da pandemia. Se incluísse 2020 e 2021, os limites ficariam mais largos e esconderiam o que quero detectar.
+
+```{r}
+#| code-fold: false
+referencia <- filter(materna, ano %in% 2015:2019)
+media <- sum(referencia$obitos) / sum(referencia$nascidos)
+
+carta <- materna |>
+  mutate(centro = 1e5 * media,
+         superior = 1e5 * (media + 3 * sqrt(media / nascidos)),
+         inferior = 1e5 * (media - 3 * sqrt(media / nascidos)),
+         fora = razao > superior | razao < inferior)
+```
+
+Antes de confiar nos limites, confiro se a carta u serve para estes dados. Em um processo de Poisson estável, a dispersão fica perto de 1.
+
+```{r}
+esperado <- media * referencia$nascidos
+dispersao <- sum((referencia$obitos - esperado)^2 / esperado) / (nrow(referencia) - 1)
+cat("Dispersão de 2015 a 2019:", format(round(dispersao, 2), nsmall = 2, decimal.mark = ","),
+    "\nMédia de referência:", br(1e5 * media), "por 100 mil nascidos vivos",
+    "\nMeses fora dos limites em 2015 a 2019:", sum(filter(carta, ano %in% 2015:2019)$fora))
+```
+
+A dispersão é praticamente 1, e nenhum mês do período de referência saiu dos limites. Por esse critério, o processo era estável.
+
+```{r}
+#| fig-alt: "Carta de controle da razão de mortalidade materna mensal, 2013 a 2025. Os pontos ficam dentro dos limites até o início de 2020, saem para cima na pandemia, com pico de 204 em abril de 2021, e voltam aos limites em 2022."
+#| fig-width: 10
+#| fig-height: 5
+pico <- slice_max(carta, razao, n = 1)
+
+ggplot(carta, aes(data, razao)) +
+  geom_ribbon(aes(ymin = inferior, ymax = superior), fill = "grey90") +
+  geom_line(aes(y = centro), colour = "grey45", linetype = "dashed") +
+  geom_line(colour = "#1F4E79", linewidth = 0.5) +
+  geom_point(aes(colour = fora), size = 1.7) +
+  geom_text(data = pico, aes(label = paste0("abr/2021: ", round(razao))),
+            hjust = -0.1, size = 3.7, colour = "#C0504D") +
+  scale_colour_manual(values = c("FALSE" = "#1F4E79", "TRUE" = "#C0504D"),
+                      labels = c("Dentro dos limites", "Fora dos limites")) +
+  scale_x_date(date_breaks = "1 year", date_labels = "%Y") +
+  scale_y_continuous(limits = c(0, 215)) +
+  labs(title = "Só a pandemia tirou a mortalidade materna dos limites",
+       subtitle = "Óbitos maternos por 100 mil nascidos vivos. Faixa cinza: limites de controle de 2015 a 2019",
+       x = NULL, y = NULL, colour = NULL,
+       caption = "Fonte: DataSUS/SIM e SINASC. Elaboração própria.") +
+  theme_minimal() +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+```
+
+# Lendo os sinais
+
+```{r}
+carta |>
+  filter(fora) |>
+  mutate(periodo = paste0(nomes_meses[mes], "/", ano)) |>
+  select(periodo, obitos, razao, superior) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","),
+               col.names = c("Mês", "Óbitos", "Razão", "Limite superior"))
+```
+
+Em 156 meses, 13 ficaram fora dos limites, **todos entre abril de 2020 e janeiro de 2022**. Em abril de 2021, a razão chegou a 204, mais de três vezes a média de referência.
+
+A carta mostra **quando** o processo mudou. A causa vem de outra fonte de informação: o período coincide com as ondas de covid-19 no Brasil.
+
+## Uma mudança mais discreta
+
+Há um segundo tipo de sinal: **oito ou mais pontos seguidos do mesmo lado da média**, mesmo dentro dos limites. Isso sugere que o nível do processo se deslocou.
+
+```{r}
+sequencias <- carta |>
+  mutate(lado = if_else(razao > centro, "acima", "abaixo"), bloco = consecutive_id(lado)) |>
+  summarise(inicio = paste0(nomes_meses[first(mes)], "/", first(ano)),
+            fim = paste0(nomes_meses[last(mes)], "/", last(ano)),
+            meses = n(), .by = c(bloco, lado)) |>
+  filter(meses >= 8) |>
+  select(inicio, fim, meses, lado)
+knitr::kable(sequencias, col.names = c("Início", "Fim", "Meses seguidos", "Lado da média"))
+```
+
+A maior sequência acima da média, de 24 meses, começa em março de 2020 e cobre a pandemia. Depois dela, surgem três sequências **abaixo** da média: em 2022, em 2023 e em 2025. De 2023 a 2025, a razão ficou em 53,1, contra 57,3 no período de referência. É um indício de que o nível pode ter baixado um pouco.
+
+É preciso cautela. Em 156 meses, uma sequência de oito pode surgir por acaso. Há uma dentro do próprio período de referência, entre 2015 e 2016.
+
+# Como usar bem
+
+-   **Fixe o período de referência** em uma fase estável e diga qual é.
+-   **Não reaja a cada oscilação.** Mudar o processo por causa de variação comum costuma piorar o resultado.
+-   **Estável não quer dizer bom.** Entre 2015 e 2019 o processo estava sob controle, mas em um nível que o país precisa reduzir.
+
+# Limites
+
+-   A carta detecta mudanças, mas não identifica a causa.
+-   Uso os óbitos registrados, sem correção para subnotificação. As estimativas oficiais podem ser diferentes.
+-   Os números são do país inteiro e podem esconder situações diferentes entre estados.
+
+# Referência
+
+BRASIL. Ministério da Saúde. DataSUS. [Óbitos maternos (SIM)](http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sim/cnv/mat10br.def) e [Nascidos vivos (SINASC)](http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sinasc/cnv/nvbr.def). Dados finais até 2025.

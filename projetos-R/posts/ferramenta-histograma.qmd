@@ -1,0 +1,228 @@
+---
+title: "Histograma em R: o que a média esconde sobre as cesáreas no Brasil"
+subtitle: "Distribuição, intervalo das barras e estratificação com dados do DataSUS"
+description: "Como ler e construir um histograma em R, escolher o tamanho dos intervalos e estratificar, com a taxa de cesárea dos municípios em 2025"
+author: "Wellington Santos Souza"
+date: "2026-12-27"
+format:
+  html:
+    code-fold: true
+    code-summary: "Ver o código"
+execute:
+  freeze: true
+  message: false
+  warning: false
+categories: [r, ggplot2, gestão da qualidade, histograma, DataSUS, saúde pública]
+---
+
+::: callout-note
+## Série: ferramentas da qualidade com dados reais
+
+[Diagrama de Ishikawa](causa-efeito.qmd) · [Diagrama de Pareto](ferramenta-pareto.qmd) · [Carta de controle](ferramenta-carta-controle.qmd) · [Histograma](ferramenta-histograma.qmd)
+:::
+
+# O que é
+
+O **histograma** mostra como os valores de um indicador se distribuem. Ele divide os valores em intervalos e conta quantos casos há em cada um. Assim, responde ao que a média não responde:
+
+-   Os casos são parecidos ou muito diferentes entre si?
+-   Há um centro só, ou mais de um grupo misturado?
+-   Quantos casos estão fora do que se considera adequado?
+
+# O problema de exemplo
+
+Uso a **taxa de cesárea dos municípios brasileiros** em 2025: de cada 100 nascimentos com tipo de parto informado, quantos foram por cesárea? Os dados são do SINASC, pelo município de residência da mãe.
+
+A função abaixo envia o formulário do **TabNet**, a página de consultas do DataSUS. O resultado fica salvo em um arquivo, para não repetir a coleta.
+
+```{r}
+library(tidyverse)
+library(curl)
+library(xml2)
+
+codificar <- function(texto) {
+  bytes <- iconv(texto, "UTF-8", "latin1", toRaw = TRUE)[[1]]
+  paste0("%", toupper(as.character(bytes)), collapse = "")
+}
+
+# converte códigos HTML, como &atilde;, em letras
+texto_limpo <- function(x) {
+  map_chr(x, \(n) xml_text(read_html(paste0("<p>", n, "</p>"))))
+}
+
+consultar_tabnet <- function(base, prefixo, linha, coluna, conteudo, anos, filtros = NULL) {
+  campos <- c(
+    Linha = linha, Coluna = coluna, Incremento = conteudo,
+    setNames(sprintf("%s%02d.dbf", prefixo, anos %% 100), rep("Arquivos", length(anos))),
+    filtros, formato = "prn", mostre = "Mostra"
+  )
+  corpo <- paste(map_chr(names(campos), codificar), map_chr(campos, codificar),
+                 sep = "=", collapse = "&")
+  resposta <- curl_fetch_memory(
+    paste0("http://tabnet.datasus.gov.br/cgi/tabcgi.exe?", base, ".def"),
+    new_handle(postfields = corpo, timeout = 120)
+  )
+  linhas <- rawToChar(resposta$content) |>
+    iconv("latin1", "UTF-8") |>
+    str_split_1("\r?\n") |>
+    str_subset('^"')
+  tabela <- read_delim(I(linhas), delim = ";", na = "-", show_col_types = FALSE)
+  tabela |>
+    set_names(c("categoria", texto_limpo(names(tabela))[-1])) |>
+    filter(categoria != "Total") |>
+    mutate(across(-categoria, \(x) replace_na(as.numeric(x), 0)))
+}
+```
+
+```{r}
+arquivo <- "cesareas_municipio.csv"
+if (!file.exists(arquivo)) {
+  consultar_tabnet("sinasc/cnv/nvbr", "nvbr", "Município", "Tipo_de_parto",
+                   "Nascim_p/resid.mãe", 2025) |>
+    transmute(municipio = categoria, cesareas = `Cesário`, informados = Total - Ignorado) |>
+    write_csv(arquivo)
+}
+
+regioes <- c("1" = "Norte", "2" = "Nordeste", "3" = "Sudeste", "4" = "Sul", "5" = "Centro-Oeste")
+todos <- read_csv(arquivo, show_col_types = FALSE)
+
+# só municípios com 100 nascimentos ou mais, para evitar taxas instáveis
+cesareas <- todos |>
+  filter(informados >= 100, !str_detect(municipio, "IGNORADO")) |>
+  mutate(taxa = 100 * cesareas / informados,
+         regiao = factor(regioes[str_sub(municipio, 1, 1)], levels = regioes))
+
+br <- function(x) format(round(x, 1), nsmall = 1, decimal.mark = ",")
+cat("Taxa do Brasil:", br(100 * sum(todos$cesareas) / sum(todos$informados)), "%",
+    "\nMunicípios analisados:", format(nrow(cesareas), big.mark = ".", decimal.mark = ","),
+    "\nMenor e maior taxa:", br(min(cesareas$taxa)), "% e", br(max(cesareas$taxa)), "%")
+```
+
+A taxa nacional é uma só, mas os municípios vão de cerca de 11% a 97%. É essa variação que o histograma revela.
+
+# Construindo o histograma
+
+```{r}
+#| code-fold: false
+#| fig-alt: "Histograma da taxa de cesárea dos municípios em 2025. A maior parte está entre 50% e 80%, e quase nenhum município fica até 15%."
+#| fig-width: 8
+mediana <- median(cesareas$taxa)
+
+ggplot(cesareas, aes(taxa)) +
+  annotate("rect", xmin = 10, xmax = 15, ymin = 0, ymax = Inf, fill = "#7FB77E", alpha = 0.5) +
+  geom_histogram(binwidth = 5, boundary = 0, fill = "#1F4E79", colour = "white") +
+  geom_vline(xintercept = mediana, colour = "#C0504D", linewidth = 1) +
+  annotate("text", x = mediana + 1, y = Inf, vjust = 1.5, hjust = 0, colour = "#C0504D",
+           label = paste0("Mediana: ", br(mediana), "%")) +
+  annotate("text", x = 16, y = Inf, vjust = 1.5, hjust = 0, colour = "#3F7F3E",
+           label = "Faixa de 10% a 15%") +
+  scale_x_continuous(breaks = seq(0, 100, 10), limits = c(0, 100)) +
+  scale_y_continuous(expand = expansion(c(0, 0.15))) +
+  labs(title = "Na maioria dos municípios, mais da metade dos partos é cesárea",
+       subtitle = "Municípios com 100 nascimentos ou mais, 2025",
+       x = "Taxa de cesárea (%)", y = "Número de municípios",
+       caption = "Fonte: DataSUS/SINASC. Elaboração própria.") +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank())
+```
+
+# Comparando com uma referência
+
+Na gestão da qualidade, o histograma costuma ser comparado com **limites de especificação**: a faixa em que o resultado é aceitável. Aqui uso como referência a faixa de **10% a 15%**, que a [Organização Mundial da Saúde](https://www.who.int/publications/i/item/WHO-RHR-15.02) lembra ser considerada ideal pela comunidade internacional desde 1985.
+
+```{r}
+tibble(
+  Situação = c("Até 15%", "Mais de 15% até 50%", "Mais de 50%"),
+  n = c(sum(cesareas$taxa <= 15), sum(cesareas$taxa > 15 & cesareas$taxa <= 50),
+        sum(cesareas$taxa > 50))
+) |>
+  mutate(parte = 100 * n / sum(n)) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ",", big.mark = "."),
+               col.names = c("Taxa de cesárea", "Municípios", "%"))
+```
+
+Só **8 dos 3.228 municípios** ficaram em até 15%. Em **81%** deles, mais da metade dos nascimentos foi por cesárea. Não se trata de alguns casos fora da curva: a distribuição inteira está deslocada para a direita da faixa.
+
+::: callout-important
+## Referência não é meta para cada caso
+
+A faixa vale para populações, e não para um hospital ou uma gestante. A cesárea salva vidas quando há indicação médica. O histograma mostra que a taxa é alta, não quais cesáreas foram desnecessárias.
+:::
+
+# O tamanho do intervalo muda a história
+
+Os mesmos dados, com três larguras de barra:
+
+```{r}
+#| fig-alt: "Três histogramas dos mesmos dados, com intervalos de 1, 5 e 25 pontos. O primeiro tem muito ruído, o segundo mostra a forma e o terceiro esconde os detalhes."
+#| fig-width: 10
+#| fig-height: 3.5
+map(c(1, 5, 25), \(l) {
+  cesareas |>
+    mutate(meio = floor(taxa / l) * l + l / 2) |>
+    count(meio) |>
+    mutate(largura = l)
+}) |>
+  list_rbind() |>
+  mutate(painel = fct_inorder(paste0("Intervalo de ", largura, if_else(largura == 1, " ponto", " pontos")))) |>
+  ggplot(aes(meio, n, width = largura)) +
+  geom_col(fill = "#1F4E79", colour = "white", linewidth = 0.1) +
+  facet_wrap(~painel, scales = "free_y") +
+  labs(x = "Taxa de cesárea (%)", y = "Municípios") +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank())
+```
+
+Barras estreitas demais mostram ruído. Largas demais escondem a forma. Vale testar algumas larguras antes de concluir.
+
+# Estratificar para entender
+
+A distribuição do país é larga. Será que ela mistura grupos diferentes? **Estratificar**, outra ferramenta básica da qualidade, é repetir o gráfico para cada grupo.
+
+```{r}
+#| fig-alt: "Histogramas da taxa de cesárea por região. Centro-Oeste e Sudeste estão deslocados para a direita; Norte e Nordeste, para a esquerda, com o Norte mais espalhado."
+#| fig-width: 8
+#| fig-height: 7
+medianas <- summarise(cesareas, mediana = median(taxa), .by = regiao)
+
+ggplot(cesareas, aes(taxa)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 5, boundary = 0,
+                 fill = "#1F4E79", colour = "white") +
+  geom_vline(data = medianas, aes(xintercept = mediana), colour = "#C0504D", linewidth = 0.9) +
+  geom_text(data = medianas, aes(x = mediana + 1, y = Inf, label = paste0(br(mediana), "%")),
+            vjust = 1.5, hjust = 0, colour = "#C0504D", size = 3.7) +
+  facet_grid(regiao ~ ., switch = "y") +
+  scale_x_continuous(breaks = seq(0, 100, 10), limits = c(0, 100)) +
+  scale_y_continuous(expand = expansion(c(0, 0.3))) +
+  labs(title = "Cada região tem a sua distribuição",
+       subtitle = "Municípios segundo a taxa de cesárea, 2025. Linha vermelha: mediana da região",
+       x = "Taxa de cesárea (%)", y = NULL,
+       caption = "Fonte: DataSUS/SINASC. Elaboração própria.") +
+  theme_minimal() +
+  theme(axis.text.y = element_blank(), panel.grid.minor = element_blank(),
+        panel.grid.major.y = element_blank(), strip.text.y.left = element_text(angle = 0))
+```
+
+-   O **Centro-Oeste** tem a mediana mais alta (75,1%), seguido do **Sudeste** (69,0%).
+-   O **Norte** tem a mediana mais baixa (55,7%) e a distribuição mais espalhada. Ali convivem municípios com taxas muito baixas e muito altas.
+-   Mesmo na região com a menor mediana, a taxa típica está bem acima de 15%.
+
+Taxa baixa também pede atenção. Ela pode indicar bom cuidado ao parto normal ou falta de acesso à cirurgia. O histograma mostra onde olhar, mas não responde qual é o caso.
+
+# Como usar bem
+
+-   **Olhe a distribuição antes da média.** Ela mostra se a média representa alguém.
+-   **Teste a largura dos intervalos** e informe a escolhida.
+-   **Estratifique** quando a distribuição for muito larga ou tiver mais de um pico.
+
+# Limites
+
+-   Cada município conta igual, seja pequeno ou grande. Por isso a mediana não coincide com a taxa nacional.
+-   Municípios com menos de 100 nascimentos em 2025 ficaram fora.
+-   Os dados não separam partos do SUS e da rede privada, nem indicam o motivo da cesárea.
+
+# Referências
+
+BRASIL. Ministério da Saúde. DataSUS. [Nascidos vivos (SINASC)](http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sinasc/cnv/nvbr.def). Dados finais até 2025.
+
+ORGANIZAÇÃO MUNDIAL DA SAÚDE. [WHO statement on caesarean section rates](https://www.who.int/publications/i/item/WHO-RHR-15.02). 2015.
