@@ -407,10 +407,6 @@ window.Quarto = {
    
   <ul>
   <li><a href="#função-com-vários-mínimos" id="toc-função-com-vários-mínimos" class="nav-link active" data-scroll-target="#função-com-vários-mínimos">Função com vários mínimos</a></li>
-  <li><a href="#section" id="toc-section" class="nav-link" data-scroll-target="#section">=======</a>
-  <ul>
-  <li><a href="#função-com-vários-mínimos-1" id="toc-função-com-vários-mínimos-1" class="nav-link" data-scroll-target="#função-com-vários-mínimos-1">Função com vários mínimos</a></li>
-  </ul></li>
   </ul>
 </nav>
     </div>
@@ -466,7 +462,6 @@ window.Quarto = {
 </header>
 
 
-<p>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</p>
 <p><img src="../../Vida-Academica/images/calculo/07-gradiente-descida.png" class="img-fluid" data-fig-title="Capa" alt="Capa"> Para entendermos como otimizar funções usando <strong>Gradient Descent,</strong> vamos começar com uma exemplo simples: funções de uma única variável.</p>
 <p>Para isso vamos utilizar os pacotes <code>numpy</code> e <code>matplotlib</code>.</p>
 <div id="9a8031c1" class="cell" data-execution_count="1">
@@ -605,167 +600,7 @@ Local minimum: x_min = 0.7585728671820583</code></pre>
 </div>
 </div>
 </section>
-<section id="section" class="level2">
-<h2 class="anchored" data-anchor-id="section">=======</h2>
-<p>title: “Otimização usando Gradient Descent em uma variável Usando Python” image: ../../Vida-Academica/images/calculo/07-gradiente-descida.png description: “Anotações do módulo 2 do curso de Cálculo para aprendizado de máquina e ciência de dados” author: “Wellington Santos Souza” date: “2024-08-04” format: html: code-fold: true code-copy: true code-tools: true categories: [“curso”, “coursera”, “Algebra Linear”, “calculo”, “Machine Learning”, “Data Science”, “Deep Learning”, “Python”, “R”, “Algebra Linear”] —</p>
-<p><img src="../../Vida-Academica/images/calculo/07-gradiente-descida.png" class="img-fluid" data-fig-title="Capa" alt="Capa"> Para entendermos como otimizar funções usando <strong>Gradient Descent,</strong> vamos começar com uma exemplo simples: funções de uma única variável.</p>
-<p>Para isso vamos utilizar os pacotes <code>numpy</code> e <code>matplotlib</code>.</p>
-<div id="d653e608" class="cell" data-execution_count="10">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> w2_tools <span class="im">import</span> plot_f, gradient_descent_one_variable, f_example_2, dfdx_example_2</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
-<p>A função <span class="math inline">\(f(x) = e^x - log(x)\)</span> (definida para <span class="math inline">\(x&gt;0\)</span>) é uma função de uma variável que tem apenas um ponto mínimo (chamado de mínimo global). No entanto, às vezes esse ponto mínimo não pode ser encontrado analiticamente - resolvendo a derivada dessa equação <span class="math inline">\(\dfrac{df}{dx}=0\)</span>. Isso pode ser feito usando um método de <strong>Gradient Descent</strong>.</p>
-<p>Para implementar a <strong>Gradient Descent</strong>, você precisa partir de algum ponto inicial <span class="math inline">\(x_0\)</span>. Com o objetivo de encontrar um ponto em que a derivada seja igual a zero, você deseja “descer na curva”. Calcule a derivada <span class="math inline">\(\dfrac{df}{dx}(x)\)</span> (chamado de gradiente) e avance para o próximo ponto usando a expressão:</p>
-<p><span class="math display">\[
-x_1 = x_0 - \alpha \frac{df}{dx}(x_0),\tag{1}
-\]</span></p>
-<p>em que <span class="math inline">\(a&gt;0\)</span> é um parâmetro chamado de <strong>taxa de aprendizado</strong>. Repita o processo iterativamente. O número de iterações <span class="math inline">\(n\)</span> geralmente também é um parâmetro.</p>
-<p>Subtraindo <span class="math inline">\(\dfrac{df}{dx}(x_0)\)</span> você desce a na curva contra o aumento da função - em direção ao ponto mínimo. Portanto, <span class="math inline">\(\dfrac{df}{dx}(x_0)\)</span> geralmente define a direção do movimento. O parâmetro <span class="math inline">\(a\)</span> serve como um fator de escala.</p>
-<p>Agora é hora de implementar o método de <strong>Gradient Descent</strong> e fazer experimentos com os parâmetros!</p>
-<p>Primeiro, defina a função <span class="math inline">\(f(x)=e^2-log(x)\)</span> e sua derivada <span class="math inline">\(\dfrac{df}{dx}=e^x-\dfrac{1}{x}\)</span>:</p>
-<div id="b8757d6f" class="cell" data-execution_count="11">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> f_example_1(x):</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.exp(x) <span class="op">-</span> np.log(x)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dfdx_example_1(x):</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.exp(x) <span class="op">-</span> <span class="dv">1</span><span class="op">/</span>x</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
-<p>A função <span class="math inline">\(f(x)\)</span> tem um mínimo global. Vamos traçar o gráfico da função:</p>
-<div id="1a8146d7" class="cell" data-execution_count="12">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>plot_f([<span class="fl">0.001</span>, <span class="fl">2.5</span>], [<span class="op">-</span><span class="fl">0.3</span>, <span class="dv">13</span>], f_example_1, <span class="fl">0.0</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="gradiente-descent_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>O Gradient Descent pode ser implementado da seguinte forma:</p>
-<div id="5d11a54e" class="cell" data-execution_count="13">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gradient_descent(dfdx, x, learning_rate <span class="op">=</span> <span class="fl">0.1</span>, num_iterations <span class="op">=</span> <span class="dv">100</span>):</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> iteration <span class="kw">in</span> <span class="bu">range</span>(num_iterations):</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x <span class="op">-</span> learning_rate <span class="op">*</span> dfdx(x)</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-</div>
-<p>Observe que há três parâmetros nessa implementação: num_iterations, learning_rate, ponto inicial x_initial. Para otimizar a função, configure os parâmetros e chame a função definida gradient_descent:</p>
-<div id="0215b6a7" class="cell" data-execution_count="14">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Gradient descent result: x_min ="</span>, gradient_descent(dfdx_example_1, x_initial, learning_rate, num_iterations)) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>Gradient descent result: x_min = 0.5671434156768685</code></pre>
-</div>
-</div>
-<p>O código na célula a seguir o ajudará a visualizar e entender melhor o método de descida de gradiente.</p>
-<div id="fa22e494" class="cell" data-execution_count="15">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.3</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.5</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.04</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">75</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.04</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">0.05</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">0.03</span></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">0.02</span></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>gd_example_1 <span class="op">=</span> gradient_descent_one_variable([<span class="fl">0.001</span>, <span class="fl">2.5</span>], [<span class="op">-</span><span class="fl">0.3</span>, <span class="dv">13</span>], f_example_1, dfdx_example_1, </span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>                                   gradient_descent, num_iterations, learning_rate, x_initial, <span class="fl">0.0</span>, [<span class="fl">0.35</span>, <span class="fl">9.5</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="gradiente-descent_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<section id="função-com-vários-mínimos-1" class="level3">
-<h3 class="anchored" data-anchor-id="função-com-vários-mínimos-1">Função com vários mínimos</h3>
-<p>Plotando a função</p>
-<div id="e58dfcbc" class="cell" data-execution_count="16">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>plot_f([<span class="fl">0.001</span>, <span class="dv">2</span>], [<span class="op">-</span><span class="fl">6.3</span>, <span class="dv">5</span>], f_example_2, <span class="op">-</span><span class="dv">6</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="gradiente-descent_files/figure-html/cell-17-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>Rodando o gradient descent</p>
-<div id="b18c9131" class="cell" data-execution_count="17">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Gradient descent results"</span>)</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Global minimum: x_min ="</span>, gradient_descent(dfdx_example_2, x<span class="op">=</span><span class="fl">1.3</span>, learning_rate<span class="op">=</span><span class="fl">0.005</span>, num_iterations<span class="op">=</span><span class="dv">35</span>)) </span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Local minimum: x_min ="</span>, gradient_descent(dfdx_example_2, x<span class="op">=</span><span class="fl">0.25</span>, learning_rate<span class="op">=</span><span class="fl">0.005</span>, num_iterations<span class="op">=</span><span class="dv">35</span>)) </span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>Gradient descent results
-Global minimum: x_min = 1.7751686214270586
-Local minimum: x_min = 0.7585728671820583</code></pre>
-</div>
-</div>
-<p>Testando diferentes pontos:</p>
-<div id="b329d798" class="cell" data-execution_count="18">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">35</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.005</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.3</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">35</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.005</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">0.25</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">35</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.01</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.3</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>gd_example_2 <span class="op">=</span> gradient_descent_one_variable([<span class="fl">0.001</span>, <span class="dv">2</span>], [<span class="op">-</span><span class="fl">6.3</span>, <span class="dv">5</span>], f_example_2, dfdx_example_2, </span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>                                      gradient_descent, num_iterations, learning_rate, x_initial, <span class="op">-</span><span class="dv">6</span>, [<span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.5</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="gradiente-descent_files/figure-html/cell-19-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<p>021b1e17f88b8fa0d99a6d41a52c0b3b9d2c6f5d</p>
-</blockquote>
-</blockquote>
-</blockquote>
-</blockquote>
-</blockquote>
-</blockquote>
-</blockquote>
-
-
 <!-- -->
-
-</section>
-</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1231,8 +1066,7 @@ Local minimum: x_min = 0.7585728671820583</code></pre>
     }
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="sourceCode" id="cb23" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>---</span>
+<div class="sourceCode" id="cb23" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>---</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>title: "Otimização usando Gradient Descent em uma variável Usando Python"</span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>image: ../../Vida-Academica/images/calculo/07-gradiente-descida.png</span>
 <span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>description: "Anotações do módulo 2 do curso de Cálculo para aprendizado de máquina e ciência de dados"</span>
@@ -1365,141 +1199,6 @@ Local minimum: x_min = 0.7585728671820583</code></pre>
 <span id="cb23-150"><a href="#cb23-150" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-151"><a href="#cb23-151" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb23-152"><a href="#cb23-152" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-153"><a href="#cb23-153" aria-hidden="true" tabindex="-1"></a><span class="fu">=======</span></span>
-<span id="cb23-154"><a href="#cb23-154" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb23-155"><a href="#cb23-155" aria-hidden="true" tabindex="-1"></a>title: "Otimização usando Gradient Descent em uma variável Usando Python"</span>
-<span id="cb23-156"><a href="#cb23-156" aria-hidden="true" tabindex="-1"></a>image: ../../Vida-Academica/images/calculo/07-gradiente-descida.png</span>
-<span id="cb23-157"><a href="#cb23-157" aria-hidden="true" tabindex="-1"></a>description: "Anotações do módulo 2 do curso de Cálculo para aprendizado de máquina e ciência de dados"</span>
-<span id="cb23-158"><a href="#cb23-158" aria-hidden="true" tabindex="-1"></a>author: "Wellington Santos Souza"</span>
-<span id="cb23-159"><a href="#cb23-159" aria-hidden="true" tabindex="-1"></a>date: "2024-08-04"</span>
-<span id="cb23-160"><a href="#cb23-160" aria-hidden="true" tabindex="-1"></a>format: </span>
-<span id="cb23-161"><a href="#cb23-161" aria-hidden="true" tabindex="-1"></a>  html:</span>
-<span id="cb23-162"><a href="#cb23-162" aria-hidden="true" tabindex="-1"></a>    code-fold: true</span>
-<span id="cb23-163"><a href="#cb23-163" aria-hidden="true" tabindex="-1"></a>    code-copy: true</span>
-<span id="cb23-164"><a href="#cb23-164" aria-hidden="true" tabindex="-1"></a>    code-tools: true</span>
-<span id="cb23-165"><a href="#cb23-165" aria-hidden="true" tabindex="-1"></a>categories: <span class="co">[</span><span class="ot">"curso", "coursera", "Algebra Linear", "calculo", "Machine Learning", "Data Science", "Deep Learning", "Python", "R", "Algebra Linear"</span><span class="co">]</span></span>
-<span id="cb23-166"><a href="#cb23-166" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb23-167"><a href="#cb23-167" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-168"><a href="#cb23-168" aria-hidden="true" tabindex="-1"></a><span class="al">![](../../Vida-Academica/images/calculo/07-gradiente-descida.png)</span>{fig-alt="Capa" fig-title="Capa"}</span>
-<span id="cb23-169"><a href="#cb23-169" aria-hidden="true" tabindex="-1"></a>Para entendermos como otimizar funções usando **Gradient Descent,** vamos começar com uma exemplo simples: funções de uma única variável. </span>
-<span id="cb23-170"><a href="#cb23-170" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-171"><a href="#cb23-171" aria-hidden="true" tabindex="-1"></a>Para isso vamos utilizar os pacotes <span class="in">`numpy`</span> e <span class="in">`matplotlib`</span>.</span>
-<span id="cb23-174"><a href="#cb23-174" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-175"><a href="#cb23-175" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb23-176"><a href="#cb23-176" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb23-177"><a href="#cb23-177" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> w2_tools <span class="im">import</span> plot_f, gradient_descent_one_variable, f_example_2, dfdx_example_2</span>
-<span id="cb23-178"><a href="#cb23-178" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-179"><a href="#cb23-179" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-180"><a href="#cb23-180" aria-hidden="true" tabindex="-1"></a>A função $f(x) = e^x - log(x)$ (definida para $x&gt;0$) é uma função de uma variável que tem apenas um ponto mínimo (chamado de mínimo global). No entanto, às vezes esse ponto mínimo não pode ser encontrado analiticamente - resolvendo a derivada dessa equação $\dfrac{df}{dx}=0$. Isso pode ser feito usando um método de **Gradient Descent**.</span>
-<span id="cb23-181"><a href="#cb23-181" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-182"><a href="#cb23-182" aria-hidden="true" tabindex="-1"></a>Para implementar a **Gradient Descent**, você precisa partir de algum ponto inicial $x_0$. Com o objetivo de encontrar um ponto em que a derivada seja igual a zero, você deseja "descer na curva". Calcule a derivada $\dfrac{df}{dx}(x)$ (chamado de gradiente) e avance para o próximo ponto usando a expressão:</span>
-<span id="cb23-183"><a href="#cb23-183" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-184"><a href="#cb23-184" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb23-185"><a href="#cb23-185" aria-hidden="true" tabindex="-1"></a>x_1 = x_0 - \alpha \frac{df}{dx}(x_0),\tag{1}</span>
-<span id="cb23-186"><a href="#cb23-186" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb23-187"><a href="#cb23-187" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-188"><a href="#cb23-188" aria-hidden="true" tabindex="-1"></a>em que $a&gt;0$ é um parâmetro chamado de **taxa de aprendizado**. Repita o processo iterativamente. O número de iterações $n$ geralmente também é um parâmetro.</span>
-<span id="cb23-189"><a href="#cb23-189" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-190"><a href="#cb23-190" aria-hidden="true" tabindex="-1"></a>Subtraindo $\dfrac{df}{dx}(x_0)$ você desce a na curva contra o aumento da função - em direção ao ponto mínimo. Portanto, $\dfrac{df}{dx}(x_0)$ geralmente define a direção do movimento. O parâmetro $a$ serve como um fator de escala.</span>
-<span id="cb23-191"><a href="#cb23-191" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-192"><a href="#cb23-192" aria-hidden="true" tabindex="-1"></a>Agora é hora de implementar o método de **Gradient Descent** e fazer experimentos com os parâmetros!</span>
-<span id="cb23-193"><a href="#cb23-193" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-194"><a href="#cb23-194" aria-hidden="true" tabindex="-1"></a>Primeiro, defina a função $f(x)=e^2-log(x)$ e sua derivada $\dfrac{df}{dx}=e^x-\dfrac{1}{x}$:</span>
-<span id="cb23-195"><a href="#cb23-195" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-198"><a href="#cb23-198" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-199"><a href="#cb23-199" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> f_example_1(x):</span>
-<span id="cb23-200"><a href="#cb23-200" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.exp(x) <span class="op">-</span> np.log(x)</span>
-<span id="cb23-201"><a href="#cb23-201" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-202"><a href="#cb23-202" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dfdx_example_1(x):</span>
-<span id="cb23-203"><a href="#cb23-203" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.exp(x) <span class="op">-</span> <span class="dv">1</span><span class="op">/</span>x</span>
-<span id="cb23-204"><a href="#cb23-204" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-205"><a href="#cb23-205" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-206"><a href="#cb23-206" aria-hidden="true" tabindex="-1"></a>A função $f(x)$ tem um mínimo global. Vamos traçar o gráfico da função:</span>
-<span id="cb23-209"><a href="#cb23-209" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-210"><a href="#cb23-210" aria-hidden="true" tabindex="-1"></a>plot_f([<span class="fl">0.001</span>, <span class="fl">2.5</span>], [<span class="op">-</span><span class="fl">0.3</span>, <span class="dv">13</span>], f_example_1, <span class="fl">0.0</span>)</span>
-<span id="cb23-211"><a href="#cb23-211" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-212"><a href="#cb23-212" aria-hidden="true" tabindex="-1"></a>O Gradient Descent pode ser implementado da seguinte forma:</span>
-<span id="cb23-215"><a href="#cb23-215" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-216"><a href="#cb23-216" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> gradient_descent(dfdx, x, learning_rate <span class="op">=</span> <span class="fl">0.1</span>, num_iterations <span class="op">=</span> <span class="dv">100</span>):</span>
-<span id="cb23-217"><a href="#cb23-217" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> iteration <span class="kw">in</span> <span class="bu">range</span>(num_iterations):</span>
-<span id="cb23-218"><a href="#cb23-218" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> x <span class="op">-</span> learning_rate <span class="op">*</span> dfdx(x)</span>
-<span id="cb23-219"><a href="#cb23-219" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x</span>
-<span id="cb23-220"><a href="#cb23-220" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-221"><a href="#cb23-221" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-222"><a href="#cb23-222" aria-hidden="true" tabindex="-1"></a>Observe que há três parâmetros nessa implementação: num_iterations, learning_rate, ponto inicial x_initial. Para otimizar a função, configure os parâmetros e chame a função definida gradient_descent:</span>
-<span id="cb23-225"><a href="#cb23-225" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-226"><a href="#cb23-226" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb23-227"><a href="#cb23-227" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Gradient descent result: x_min ="</span>, gradient_descent(dfdx_example_1, x_initial, learning_rate, num_iterations)) </span>
-<span id="cb23-228"><a href="#cb23-228" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-229"><a href="#cb23-229" aria-hidden="true" tabindex="-1"></a>O código na célula a seguir o ajudará a visualizar e entender melhor o método de descida de gradiente.</span>
-<span id="cb23-232"><a href="#cb23-232" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-233"><a href="#cb23-233" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb23-234"><a href="#cb23-234" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.3</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb23-235"><a href="#cb23-235" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.5</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb23-236"><a href="#cb23-236" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.04</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb23-237"><a href="#cb23-237" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">75</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.04</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.6</span></span>
-<span id="cb23-238"><a href="#cb23-238" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">0.05</span></span>
-<span id="cb23-239"><a href="#cb23-239" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">0.03</span></span>
-<span id="cb23-240"><a href="#cb23-240" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">25</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.1</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">0.02</span></span>
-<span id="cb23-241"><a href="#cb23-241" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-242"><a href="#cb23-242" aria-hidden="true" tabindex="-1"></a>gd_example_1 <span class="op">=</span> gradient_descent_one_variable([<span class="fl">0.001</span>, <span class="fl">2.5</span>], [<span class="op">-</span><span class="fl">0.3</span>, <span class="dv">13</span>], f_example_1, dfdx_example_1, </span>
-<span id="cb23-243"><a href="#cb23-243" aria-hidden="true" tabindex="-1"></a>                                   gradient_descent, num_iterations, learning_rate, x_initial, <span class="fl">0.0</span>, [<span class="fl">0.35</span>, <span class="fl">9.5</span>])</span>
-<span id="cb23-244"><a href="#cb23-244" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-245"><a href="#cb23-245" aria-hidden="true" tabindex="-1"></a><span class="fu">### Função com vários mínimos</span></span>
-<span id="cb23-246"><a href="#cb23-246" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-247"><a href="#cb23-247" aria-hidden="true" tabindex="-1"></a>Plotando a função</span>
-<span id="cb23-250"><a href="#cb23-250" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-251"><a href="#cb23-251" aria-hidden="true" tabindex="-1"></a>plot_f([<span class="fl">0.001</span>, <span class="dv">2</span>], [<span class="op">-</span><span class="fl">6.3</span>, <span class="dv">5</span>], f_example_2, <span class="op">-</span><span class="dv">6</span>)</span>
-<span id="cb23-252"><a href="#cb23-252" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-253"><a href="#cb23-253" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-254"><a href="#cb23-254" aria-hidden="true" tabindex="-1"></a>Rodando o gradient descent</span>
-<span id="cb23-257"><a href="#cb23-257" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-258"><a href="#cb23-258" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Gradient descent results"</span>)</span>
-<span id="cb23-259"><a href="#cb23-259" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Global minimum: x_min ="</span>, gradient_descent(dfdx_example_2, x<span class="op">=</span><span class="fl">1.3</span>, learning_rate<span class="op">=</span><span class="fl">0.005</span>, num_iterations<span class="op">=</span><span class="dv">35</span>)) </span>
-<span id="cb23-260"><a href="#cb23-260" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Local minimum: x_min ="</span>, gradient_descent(dfdx_example_2, x<span class="op">=</span><span class="fl">0.25</span>, learning_rate<span class="op">=</span><span class="fl">0.005</span>, num_iterations<span class="op">=</span><span class="dv">35</span>)) </span>
-<span id="cb23-261"><a href="#cb23-261" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-262"><a href="#cb23-262" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-263"><a href="#cb23-263" aria-hidden="true" tabindex="-1"></a>Testando diferentes pontos:</span>
-<span id="cb23-266"><a href="#cb23-266" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb23-267"><a href="#cb23-267" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">35</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.005</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.3</span></span>
-<span id="cb23-268"><a href="#cb23-268" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">35</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.005</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">0.25</span></span>
-<span id="cb23-269"><a href="#cb23-269" aria-hidden="true" tabindex="-1"></a>num_iterations <span class="op">=</span> <span class="dv">35</span><span class="op">;</span> learning_rate <span class="op">=</span> <span class="fl">0.01</span><span class="op">;</span> x_initial <span class="op">=</span> <span class="fl">1.3</span></span>
-<span id="cb23-270"><a href="#cb23-270" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-271"><a href="#cb23-271" aria-hidden="true" tabindex="-1"></a>gd_example_2 <span class="op">=</span> gradient_descent_one_variable([<span class="fl">0.001</span>, <span class="dv">2</span>], [<span class="op">-</span><span class="fl">6.3</span>, <span class="dv">5</span>], f_example_2, dfdx_example_2, </span>
-<span id="cb23-272"><a href="#cb23-272" aria-hidden="true" tabindex="-1"></a>                                      gradient_descent, num_iterations, learning_rate, x_initial, <span class="op">-</span><span class="dv">6</span>, [<span class="fl">0.1</span>, <span class="op">-</span><span class="fl">0.5</span>])</span>
-<span id="cb23-273"><a href="#cb23-273" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb23-274"><a href="#cb23-274" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-275"><a href="#cb23-275" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-276"><a href="#cb23-276" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-277"><a href="#cb23-277" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-278"><a href="#cb23-278" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-279"><a href="#cb23-279" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-280"><a href="#cb23-280" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-281"><a href="#cb23-281" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-282"><a href="#cb23-282" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-283"><a href="#cb23-283" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-284"><a href="#cb23-284" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-285"><a href="#cb23-285" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-286"><a href="#cb23-286" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-287"><a href="#cb23-287" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-288"><a href="#cb23-288" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-289"><a href="#cb23-289" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-290"><a href="#cb23-290" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-291"><a href="#cb23-291" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-292"><a href="#cb23-292" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-293"><a href="#cb23-293" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-294"><a href="#cb23-294" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-295"><a href="#cb23-295" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-296"><a href="#cb23-296" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-297"><a href="#cb23-297" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-298"><a href="#cb23-298" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-299"><a href="#cb23-299" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-300"><a href="#cb23-300" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-301"><a href="#cb23-301" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-302"><a href="#cb23-302" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-303"><a href="#cb23-303" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-304"><a href="#cb23-304" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb23-305"><a href="#cb23-305" aria-hidden="true" tabindex="-1"></a><span class="at">&gt;&gt;&gt;&gt;&gt;&gt;&gt; 021b1e17f88b8fa0d99a6d41a52c0b3b9d2c6f5d</span></span>
 </code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
