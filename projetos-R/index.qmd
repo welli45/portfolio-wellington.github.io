@@ -9,7 +9,6 @@ listing:
   - id: posts
     contents: posts
     sort: 
-      - "order asc"
       - "date desc"
       - "title asc"
     categories: true

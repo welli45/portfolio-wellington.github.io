@@ -3,7 +3,8 @@ title: "O que Durkheim acertaria sobre o Brasil de hoje? Testando O Suicídio co
 subtitle: "Sexo, casamento, religião e estações do ano em dados oficiais, com R"
 description: "Quatro teses do livro de 1897 confrontadas com os registros de mortalidade do DataSUS e os Censos de 2010 e 2022"
 author: "Wellington Santos Souza"
-order: 2
+date: "2026-07-14"
+date-modified: "2026-12-27"
 format:
   html:
     code-fold: true
