@@ -10,7 +10,7 @@ website:
 format:
   html:
     theme: dark
-    css: styles.css
+    css: tema.css
     toc: true
 
 
