@@ -1,9 +1,8 @@
 ---
-title: 'Projetos em Python'
-subtitle: "Aqui você tem acesso aos projetos que desenvolvi usando a liguagem de programação Python"
-description: "O Python é uma linguagem de programação de alto nível utilizada em diferentes tipos de aplicações, como para o desenvolvimento web, em Machine Learning, no desenvolvimento de jogos e muito mais.[Fonte](https://blog.betrybe.com/python/)"
+title: "Projetos em Python"
+subtitle: "Projetos que desenvolvi usando a linguagem Python"
+lang: pt
 comments: false
-margin-header: "[Welli45](https://github.com/welli45) © 2026 by [Wellington S.](https://github.com/welli45)"
 toc: false
 listing:
   - id: posts
@@ -12,14 +11,15 @@ listing:
       - "date desc"
       - "title asc"
     categories: true
-    sort-ui: [date, author]
-    filter-ui: [title, date, author]
+    sort-ui: [title, date]
+    filter-ui: [title, description, categories]
     feed: true
-    type: default
-    page-size: 7
-    image-align: left
-    date-format: "DD MMMM YYYY"
-    fields: [title, subtitle, author, description, date, image, reading-time]
+    type: grid
+    grid-columns: 2
+    image-height: 210px
+    page-size: 10
+    date-format: "D MMM YYYY"
+    fields: [image, title, subtitle, date]
 format:
   html:
     page-layout: full
@@ -30,19 +30,6 @@ open-graph:
 twitter-card:
   description: "Aqui você pode encontrar meus Projetos e Aprendizados."
 ---
-![](python.jpg){fig-alt="PY" width=50%}
 
-Aqui você pode encontrar meus Projetos e Aprendizados.
-
-<!-- ### Featured Posts
-:::{#featured}
+::: {#posts}
 :::
-
-<br></br>
---- -->
-<br></br>
-
-<!-- ### All Posts -->
-:::{#posts}
-:::
-

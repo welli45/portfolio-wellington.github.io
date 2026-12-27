@@ -1,80 +1,98 @@
 ---
-title: "Portfólio de Dados"
-comments: False
+pagetitle: "Wellington Santos Souza"
+lang: pt
+comments: false
+toc: false
 format:
   html:
     page-layout: full
 listing:
   - id: landing-posts
     contents: projetos-R/posts
-    type: default
+    type: grid
+    grid-columns: 3
+    image-height: 190px
     max-items: 3
-    sort: 
+    date-format: "D MMM YYYY"
+    fields: [image, title, subtitle, date]
+    sort:
       - "date desc"
       - "title asc"
   - id: landing-apps
     contents: projetos-PBI/posts
-    type: default
+    type: grid
+    grid-columns: 3
+    image-height: 190px
     max-items: 3
-    sort: 
+    date-format: "D MMM YYYY"
+    fields: [image, title, subtitle, date]
+    sort:
       - "date desc"
       - "title asc"
-about:
-  id: about-welli45
-  template: jolla
-  image: imagens/profile.jpg
-  image-shape: round
-  links:
-    - icon: twitter
-      text: "Twitter"
-      href: https://twitter.com/Wellington_s_sS
-    - icon: linkedin
-      text: "Linkedin"
-      href: https://www.linkedin.com/in/wellington-santos-souza/
-    - icon: clipboard-data
-      text: "Kaggle"
-      href: https://www.kaggle.com/wellingtonstssza
-    - icon: github
-      text: "GitHub"
-      href: https://github.com/welli45
-    - icon: Lattes
-      text: "Lattes"
-      href: http://lattes.cnpq.br/6574776498457184
-    - icon: envelope
-      text: "Email"
-      href: mailto:wellingtonstssza@gmail.com
-back-to-top-navigation: false
 ---
 
-::::{#about-welli45}
+::::: apresentacao
+:::: resumo
+[Sociólogo e analista de dados/BI]{.cargo}
 
-Sou Wellington Santos Souza, sociólogo e analista de dados/BI. Transformo dados em decisão, do dado bruto ao painel que o gestor usa, com SQL, Python, R e Power BI.
+# Wellington Santos Souza {.unnumbered .unlisted}
 
-Sou mestre e doutorando em Sociologia pela UFMG e já trabalhei com dados no Governo de Minas, no Ipea e em organizações de pesquisa e avaliação de projetos sociais. Acredito que a Sociologia, com seus métodos científicos, aliada à programação e à análise de dados, ajuda a resolver problemas nas organizações e a melhorar a vida das pessoas.
+Transformo dados em decisão, do dado bruto ao painel que o gestor usa, com SQL, Python, R e Power BI.
 
-Para mais informações sobre mim clique [aqui](about.qmd).
+Sou mestre e doutorando em Sociologia pela UFMG e já trabalhei com dados no Governo de Minas, no Ipea e em organizações de pesquisa e avaliação de projetos sociais.
 
-Sinta-se à vontade para entrar em contato comigo por um dos botões abaixo!
+::: acoes
+[Ver projetos](#projetos-em-r) [Sobre mim](about.qmd)
 :::
 
-:::::{.grid}
-::::{.g-col-12 .g-col-md-6}
-## Projetos em R
-Clique [aqui](projetos-R/index.qmd) para acessar meus projetos em R.
-
-:::{#landing-posts}
-:::
-::::
-
-::::{.g-col-12 .g-col-md-6}
-## Projetos em Power BI
-
-Clique [aqui](projetos-PBI/index.qmd) para acessar meus projetos em Power BI.
-
-:::{#landing-apps}
+::: contatos
+[LinkedIn](https://www.linkedin.com/in/wellington-santos-souza/) [GitHub](https://github.com/welli45) [Kaggle](https://www.kaggle.com/wellingtonstssza) [Lattes](http://lattes.cnpq.br/6574776498457184) [Twitter](https://twitter.com/Wellington_s_sS) [E-mail](mailto:wellingtonstssza@gmail.com)
 :::
 ::::
+
+::: foto
+![](imagens/profile.jpg){fig-alt="Foto de Wellington Santos Souza"}
+:::
 :::::
 
+::::: resultados
+**Observatório OGE/MG** Ajudei a criar o painel público em Power BI da Ouvidoria-Geral de Minas Gerais.
 
-O intuito deste Portfólio é compartilhar conhecimento e experiências, e também para que eu possa ter um registro de tudo que venho aprendendo. Espero que você encontre algo útil por aqui. Seja bem-vindo (a)!
+**Mais de 4 horas a menos** Automatizei em R o processo de amostragem da Ouvidoria-Geral.
+
+**DataSUS e CadÚnico** Tratei e integrei essas bases no Ipea para análises de assistência social.
+
+**4 pesquisas nacionais** Trabalhei com PNS, SISVAN, VIGITEL e POF no Painel Brasileiro da Obesidade.
+:::::
+
+::: secao-titulo
+## Projetos em R {#projetos-em-r}
+
+[Ver todos os projetos em R](projetos-R/index.qmd)
+:::
+
+::: {#landing-posts}
+:::
+
+::: secao-titulo
+## Projetos em Power BI
+
+[Ver todos os projetos em Power BI](projetos-PBI/index.qmd)
+:::
+
+::: {#landing-apps}
+:::
+
+## Explore também
+
+::: areas
+[Projetos em Python](projetos-Python/index.qmd)
+
+[Projetos em SQL](projetos-SQL/index.qmd)
+
+[Projetos em Excel](projetos-excel/index.qmd)
+
+[Estudos e projetos acadêmicos](Vida-Academica/index.qmd)
+:::
+
+O intuito deste portfólio é compartilhar conhecimento e experiências, e também registrar o que venho aprendendo. Espero que você encontre algo útil por aqui. Seja bem-vindo(a)!

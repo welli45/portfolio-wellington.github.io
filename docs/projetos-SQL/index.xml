@@ -8,13 +8,13 @@
 <title>Portfólio de Dados</title>
 <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/</link>
 <atom:link href="https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/index.xml" rel="self" type="application/rss+xml"/>
-<description>O SQL é uma linguagem utilizada para manipular e consultar bancos de dados relacionais. Aqui você tem acesso aos projetos que desenvolvi em SQL.</description>
+<description>Portfólio de Wellington S. Souza!</description>
 <image>
 <url>https://welli45.github.io/portfolio-wellington.github.io/images/profile.png</url>
 <title>Portfólio de Dados</title>
 <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/</link>
 </image>
-<generator>quarto-1.7.32</generator>
+<generator>quarto-1.11.9</generator>
 <lastBuildDate>Fri, 29 Nov 2024 03:00:00 GMT</lastBuildDate>
 <item>
   <title>Consultas Básicas em SQL</title>

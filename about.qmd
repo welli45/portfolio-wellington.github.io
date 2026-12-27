@@ -1,90 +1,141 @@
 ---
-title: "Sobre mim"
-about:
-  id: about-welli45
-  template: trestles
-  image: imagens/prof_01.jpg
-  image-shape: rounded
-  links:
-    - icon: twitter
-      text: "Twitter"
-      href: https://twitter.com/Wellington_s_sS
-    - icon: linkedin
-      text: "Linkedin"
-      href: https://www.linkedin.com/in/wellington-santos-souza/
-    - icon: clipboard-data
-      text: "Kaggle"
-      href: https://www.kaggle.com/wellingtonstssza
-    - icon: github
-      text: "GitHub"
-      href: https://github.com/welli45
-    - icon: L
-      text: "Lattes"
-      href: http://lattes.cnpq.br/6574776498457184
-    - icon: envelope
-      text: "Email"
-      href: mailto:wellingtonstssza@gmail.com
+pagetitle: "Sobre mim"
+lang: pt
 comments: false
-page-layout: full
+toc: false
+format:
+  html:
+    page-layout: full
 ---
+
+::::: {.apresentacao .sobre}
+:::: resumo
+[Sobre mim]{.cargo}
+
+# Dados com o olhar da Sociologia {.unnumbered .unlisted}
 
 Sou sociólogo e analista de dados/BI em Belo Horizonte (MG). Há mais de quatro anos transformo dados em decisão, do dado bruto ao painel que o gestor usa, com passagens pelo setor público, pelo terceiro setor e pela pesquisa.
 
+::: acoes
+[Ver projetos](projetos-R/index.qmd) [Falar comigo](mailto:wellingtonstssza@gmail.com)
+:::
+
+::: contatos
+[LinkedIn](https://www.linkedin.com/in/wellington-santos-souza/) [GitHub](https://github.com/welli45) [Kaggle](https://www.kaggle.com/wellingtonstssza) [Lattes](http://lattes.cnpq.br/6574776498457184) [Twitter](https://twitter.com/Wellington_s_sS)
+:::
+::::
+
+::: foto
+![](imagens/prof_01.jpg){fig-alt="Foto de Wellington Santos Souza"}
+:::
+:::::
+
+::::: resultados
+**Observatório OGE/MG** Ajudei a criar o painel público em Power BI da Ouvidoria-Geral de Minas Gerais.
+
+**Mais de 4 horas de processamento a menos** Automatizei em R o processo de amostragem da Ouvidoria-Geral.
+
+**DataSUS e CadÚnico** Tratei e integrei essas bases no Ipea para análises de políticas de assistência social.
+
+**Quatro pesquisas nacionais** Trabalhei com PNS, SISVAN, VIGITEL e POF no Painel Brasileiro da Obesidade.
+:::::
+
+::: duas-colunas
 Sou cientista social e mestre em Sociologia pela Universidade Federal de Minas Gerais (UFMG), com Formação Complementar Aberta em Estatística, e atualmente curso o doutorado em Sociologia no Programa de Pós-Graduação em Sociologia (PPGS/UFMG). Também faço parte do GIARS, o Grupo Interdisciplinar de Pesquisa em Análise de Redes Sociais, vinculado à FAFICH/UFMG.
 
 Trabalho com SQL, Python, R e Power BI (DAX e Power Query) em todo o ciclo do dado: ETL, limpeza, modelagem, análise estatística e visualização. A formação em Sociologia acrescenta desenho de pesquisa e leitura de contexto, para ligar o número à pergunta que ele precisa responder.
+:::
 
-**Alguns resultados**
+## Experiência
 
--   **Observatório OGE/MG:** ajudei a criar o painel público em Power BI da Ouvidoria-Geral de Minas Gerais.
--   **Mais de 4 horas de processamento a menos:** automatizei em R o processo de amostragem da Ouvidoria-Geral.
--   **DataSUS e CadÚnico:** tratei e integrei essas bases no Ipea para análises de políticas de assistência social.
--   **Quatro pesquisas nacionais:** trabalhei com PNS, SISVAN, VIGITEL e POF no Painel Brasileiro da Obesidade.
-
-::: panel-tabset
-# Experiência
-
-**Assistente de Pesquisa (Dados e Análise de Redes) \| Instituto Nia Hub**
-
+::::: linha-do-tempo
+:::: item
+::: quando
 Outubro de 2026 – Presente
+:::
+
+::: oque
+### Assistente de Pesquisa (Dados e Análise de Redes)
+
+[Instituto Nia Hub]{.org}
 
 -   Apoio de pesquisa em dados e Análise de Redes Sociais (ARS) no projeto Cidades Presentes 2 / DUS III, sobre desenvolvimento urbano na Amazônia Legal, por incumbência da GIZ em parceria com o Ministério das Cidades.
 
 -   Mapeamento de atores, estruturação de base de dados relacional e operacionalização da Análise de Redes Sociais.
+:::
+::::
 
-**Consultor externo \| Quaest Pesquisa**
-
+:::: item
+::: quando
 Abril de 2026 – Julho de 2026
+:::
+
+::: oque
+### Consultor externo
+
+[Quaest Pesquisa]{.org}
 
 -   Pesquisa de campo, construção de indicadores e modelos estatísticos para avaliação de impacto.
 
 -   Desenvolvimento de painéis em Power BI.
+:::
+::::
 
-**Analista de Monitoramento e Avaliação (M&A) Jr \| Oppen Social**
-
+:::: item
+::: quando
 Agosto de 2025 – Janeiro de 2026
+:::
+
+::: oque
+### Analista de Monitoramento e Avaliação (M&A) Jr
+
+[Oppen Social]{.org}
 
 -   Elaboração de planos de monitoramento e avaliação para projetos sociais.
 
 -   Coleta e análise de dados qualitativos e quantitativos em R e Power BI, com painéis de indicadores e avaliação de impacto.
+:::
+::::
 
-**Assistente de Pesquisa e Ciência de Dados Jr \| Instituto de Pesquisa Econômica Aplicada (Ipea)**
-
+:::: item
+::: quando
 Julho de 2025 – Maio de 2026
+:::
+
+::: oque
+### Assistente de Pesquisa e Ciência de Dados Jr
+
+[Instituto de Pesquisa Econômica Aplicada (Ipea)]{.org}
 
 -   Atuação no projeto Acompanhamento e Análise de Políticas de Assistência Social, com análises voltadas à população em situação de rua.
 
 -   Tratamento e integração de bases do DataSUS e do CadÚnico.
+:::
+::::
 
-**Analista de Dados Jr \| DigitalBot**
-
+:::: item
+::: quando
 Março de 2025 – Junho de 2025
+:::
+
+::: oque
+### Analista de Dados Jr
+
+[DigitalBot]{.org}
 
 -   Desenvolvimento de dashboards de performance e análises diagnósticas em bots, com otimização dos fluxos conversacionais.
+:::
+::::
 
-**Analista de Dados \| Ouvidoria-Geral do Estado de Minas Gerais (OGE/MG)**
-
+:::: item
+::: quando
 Março de 2023 – Outubro de 2024
+:::
+
+::: oque
+### Analista de Dados
+
+[Ouvidoria-Geral do Estado de Minas Gerais (OGE/MG)]{.org}
 
 -   Participação na criação do Observatório OGE/MG em Power BI, painel público de manifestações por período, município e ouvidoria.
 
@@ -93,98 +144,206 @@ Março de 2023 – Outubro de 2024
 -   ETL em DAX e M para integração com o sistema MGOUV.
 
 -   Análises exploratórias em R e Python.
+:::
+::::
 
-**Monitor do curso de Machine Learning \| MQ – UFMG**
-
+:::: item
+::: quando
 Julho de 2024 e julho de 2025
+:::
+
+::: oque
+### Monitor do curso de Machine Learning
+
+[MQ – UFMG]{.org}
 
 -   Plantões de dúvidas, correção de exercícios e apoio em código, em modelos supervisionados e não supervisionados.
+:::
+::::
 
-**Estágio em Análise de Dados \| Fundo Estadual de Assistência Social de Minas Gerais**
-
+:::: item
+::: quando
 Dezembro de 2022 – Fevereiro de 2023
+:::
+
+::: oque
+### Estágio em Análise de Dados
+
+[Fundo Estadual de Assistência Social de Minas Gerais]{.org}
 
 -   Análises quantitativas do Piso Mineiro de Assistência Social em R e Excel.
 
 -   Automação de rotinas em R e preparação de bases e relatórios para apoio à decisão.
+:::
+::::
 
-**Estágio em Pesquisa (Redes e Dados) \| Instituto Cordial**
-
+:::: item
+::: quando
 Maio de 2022 – Dezembro de 2022
+:::
+
+::: oque
+### Estágio em Pesquisa (Redes e Dados)
+
+[Instituto Cordial]{.org}
 
 -   Aplicação de métodos estatísticos a quatro pesquisas nacionais (PNS, SISVAN, VIGITEL e POF), com amostragem complexa.
 
 -   Construção de dashboards em Power BI para o Painel Brasileiro da Obesidade.
 
 -   Análise de redes sociais e limpeza de dados em R.
+:::
+::::
+:::::
 
-# Skills
+## Habilidades
 
-**Programação**
+::::: cartoes
+::: cartao
+### Programação
 
 SQL, Python, R, Git, GitHub, Quarto, Jupyter, Markdown
-
-**Dados e BI**
-
-ETL, limpeza de dados, modelagem de dados, dashboards e KPIs, visualização de dados, data storytelling, Power BI (DAX e Power Query/M)
-
-**Estatística e Pesquisa**
-
-Estatística descritiva e inferencial, testes de hipóteses, regressão, amostragem complexa, desenho de pesquisa e questionários, coleta de dados primários e secundários, machine learning (básico)
-
-**Monitoramento e Avaliação**
-
-Monitoramento e avaliação (M&A), avaliação de impacto, indicadores, análise de políticas públicas
-
-**Análise de Redes Sociais**
-
-Análise de redes sociais com R, Python, Gephi, UCINET e Pajek
-
-# Ferramentas
-
-Microsoft Power BI, Microsoft Excel, RStudio, SPSS, BigQuery (básico), Git/GitHub, Google Sheets, Microsoft Word, Google Docs, Microsoft PowerPoint, Google Slides
-
-# Idiomas
-
-**Português** \| Nativo
-
-**Inglês** \| Básico
-
-**Espanhol** \| Intermediário – leitura e conversação
 :::
 
-::: panel-tabset
-# Formação
+::: cartao
+### Dados e BI
 
-**Doutorado em Sociologia (em andamento)**
+ETL, limpeza de dados, modelagem de dados, dashboards e KPIs, visualização de dados, data storytelling, Power BI (DAX e Power Query/M)
+:::
 
-Programa de Pós-Graduação em Sociologia, Universidade Federal de Minas Gerais
+::: cartao
+### Estatística e Pesquisa
 
-**Mestrado em Sociologia**
+Estatística descritiva e inferencial, testes de hipóteses, regressão, amostragem complexa, desenho de pesquisa e questionários, coleta de dados primários e secundários, machine learning (básico)
+:::
 
-Universidade Federal de Minas Gerais, fevereiro de 2024 – fevereiro de 2026
+::: cartao
+### Monitoramento e Avaliação
+
+Monitoramento e avaliação (M&A), avaliação de impacto, indicadores, análise de políticas públicas
+:::
+
+::: cartao
+### Análise de Redes Sociais
+
+Análise de redes sociais com R, Python, Gephi, UCINET e Pajek
+:::
+:::::
+
+### Ferramentas
+
+::: etiquetas
+[Microsoft Power BI]{.etiqueta}
+[Microsoft Excel]{.etiqueta}
+[RStudio]{.etiqueta}
+[SPSS]{.etiqueta}
+[BigQuery (básico)]{.etiqueta}
+[Git/GitHub]{.etiqueta}
+[Google Sheets]{.etiqueta}
+[Microsoft Word]{.etiqueta}
+[Google Docs]{.etiqueta}
+[Microsoft PowerPoint]{.etiqueta}
+[Google Slides]{.etiqueta}
+:::
+
+## Formação
+
+::::: linha-do-tempo
+:::: item
+::: quando
+Em andamento
+:::
+
+::: oque
+### Doutorado em Sociologia
+
+[Programa de Pós-Graduação em Sociologia, Universidade Federal de Minas Gerais]{.org}
 
 Linha de pesquisa: Sociologia Econômica e das Organizações
 
-**Licenciatura em Ciências Sociais**
 
-Universidade Federal de Minas Gerais, fevereiro de 2019 – dezembro de 2023
+:::
+::::
 
-**Formação Complementar em Estatística**
+:::: item
+::: quando
+Fevereiro de 2024 – fevereiro de 2026
+:::
 
-Universidade Federal de Minas Gerais, março de 2021 – julho de 2023
+::: oque
+### Mestrado em Sociologia
 
-**Ensino Técnico em Qualidade**
+[Programa de Pós-Graduação em Sociologia, Universidade Federal de Minas Gerais]{.org}
 
-Universidade Estadual de Campinas, 2016 – 2017
+Linha de pesquisa: Sociologia Econômica e das Organizações
+:::
+::::
 
-# Projetos
+:::: item
+::: quando
+Fevereiro de 2019 – dezembro de 2023
+:::
 
-**Iniciação Científica - Fundação IPEAD-UFMG**
+::: oque
+### Licenciatura em Ciências Sociais
 
-Período: Janeiro de 2021 - Janeiro de 2024
+[Universidade Federal de Minas Gerais]{.org}
 
-**Projeto PESCARTE - Pesquisa-Ação para Melhoria das Condições de Vida de Comunidades de Pescadores Tradicionais na Bacia de Campos**
+
+:::
+::::
+
+:::: item
+::: quando
+Março de 2021 – julho de 2023
+:::
+
+::: oque
+### Formação Complementar em Estatística
+
+[Universidade Federal de Minas Gerais]{.org}
+
+
+:::
+::::
+
+:::: item
+::: quando
+2016 – 2017
+:::
+
+::: oque
+### Ensino Técnico em Qualidade
+
+[Universidade Estadual de Campinas]{.org}
+
+
+:::
+::::
+:::::
+
+## Idiomas
+
+::: {.resultados .idiomas}
+**Português** Nativo
+
+**Inglês** Básico
+
+**Espanhol** Intermediário – leitura e conversação
+:::
+
+## Projeto de pesquisa
+
+::::: linha-do-tempo
+:::: item
+::: quando
+Janeiro de 2021 - Janeiro de 2024
+:::
+
+::: oque
+### Projeto PESCARTE - Pesquisa-Ação para Melhoria das Condições de Vida de Comunidades de Pescadores Tradicionais na Bacia de Campos
+
+[Iniciação Científica - Fundação IPEAD-UFMG]{.org}
 
 -   Contribuí ativamente para o Projeto PESCARTE, uma pesquisa-ação destinada a aprimorar as condições de vida das comunidades de pescadores tradicionais na Bacia de Campos, em conformidade com as exigências institucionais para mitigar os impactos socioambientais da indústria petrolífera.
 
@@ -203,9 +362,13 @@ Período: Janeiro de 2021 - Janeiro de 2024
 -   Participação ativa em grupos focais, atuando como redator e facilitador para validar informações e garantir a qualidade dos dados coletados.
 
 -   Elaboração de relatórios de pesquisa detalhados, consolidando os resultados e insights obtidos ao longo do projeto.
+:::
+::::
+:::::
 
-# Certificações/Cursos
+## Certificações e cursos
 
+::: cursos
 -   11/2024: Probability & Statistics for Machine Learning & Data Science
 -   11/2024: Mathematics for Machine Learning and Data Science
 -   09/2024: Calculus for Machine Learning and Data Science - DeepLearning.AI
@@ -229,5 +392,3 @@ Período: Janeiro de 2021 - Janeiro de 2024
 -   10/2020: Metodologia de Survey – Meios – Empresa Júnior de Ciências Sociais – UFMG.
 -   04/2020: Ciência de Dados com R – Udemy.
 :::
-
-<br></br> <br></br>

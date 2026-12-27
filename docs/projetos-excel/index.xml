@@ -8,13 +8,13 @@
 <title>Portfólio de Dados</title>
 <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-excel/</link>
 <atom:link href="https://welli45.github.io/portfolio-wellington.github.io/projetos-excel/index.xml" rel="self" type="application/rss+xml"/>
-<description>O Excel é uma ferramenta de planilhas eletrônicas que permite a criação de gráficos, tabelas e cálculos. Aqui você tem acesso aos projetos que desenvolvi em Excel.</description>
+<description>Portfólio de Wellington S. Souza!</description>
 <image>
 <url>https://welli45.github.io/portfolio-wellington.github.io/images/profile.png</url>
 <title>Portfólio de Dados</title>
 <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-excel/</link>
 </image>
-<generator>quarto-1.7.32</generator>
+<generator>quarto-1.11.9</generator>
 <lastBuildDate>Sat, 30 Nov 2024 03:00:00 GMT</lastBuildDate>
 <item>
   <title>Análise descritiva de dados Usando Ecel</title>

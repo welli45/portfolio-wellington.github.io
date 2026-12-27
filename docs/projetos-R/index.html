@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="pt" xml:lang="pt"><head>
 
 <meta charset="utf-8">
 <meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="R é uma linguagem versátil, desenvolvida por dois pesquisadores do departamento de Estatística da Universidade Auckland, na Nova Zelândia. Ela surgiu a partir da necessidade de um programa que auxiliasse na manipulação, análise e visualização de dados. Fonte">
 
-<title>Projetos desenvolvidos na liguagem de programação e estatística R – Portfólio de Dados</title>
+<title>Projetos em R – Portfólio de Dados</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -69,17 +68,17 @@ ul.task-list li input[type="checkbox"] {
   ],
   "show-item-context": false,
   "language": {
-    "search-no-results-text": "No results",
-    "search-matching-documents-text": "matching documents",
-    "search-copy-link-title": "Copy link to search",
-    "search-hide-matches-text": "Hide additional matches",
-    "search-more-match-text": "more match in this document",
-    "search-more-matches-text": "more matches in this document",
-    "search-clear-button-title": "Clear",
+    "search-no-results-text": "Nenhum resultado",
+    "search-matching-documents-text": "documentos correspondentes",
+    "search-copy-link-title": "Copiar link para a busca",
+    "search-hide-matches-text": "Esconder correspondências adicionais",
+    "search-more-match-text": "mais correspondência neste documento",
+    "search-more-matches-text": "mais correspondências neste documento",
+    "search-clear-button-title": "Limpar",
     "search-text-placeholder": "",
-    "search-detached-cancel-button-title": "Cancel",
-    "search-submit-button-title": "Submit",
-    "search-label": "Search"
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Procurar"
   }
 }</script>
 <script>
@@ -92,10 +91,10 @@ ul.task-list li input[type="checkbox"] {
     }
 
     const options = {
-      valueNames: ['listing-title','listing-subtitle','listing-author','listing-description','listing-date','listing-image','listing-reading-time',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] }],
-      page: 7,
+      valueNames: ['listing-image','listing-title','listing-subtitle','listing-date',{ data: ['index'] },{ data: ['categories'] },{ data: ['listing-date-sort'] }],
+      page: 10,
     pagination: { item: "<li class='page-item'><a class='page page-link' href='#'></a></li>" },
-      searchColumns: ["listing-title","listing-date","listing-author"],
+      searchColumns: ["listing-title","listing-description","listing-categories"],
     };
 
     window['quarto-listings'] = window['quarto-listings'] || {};
@@ -139,13 +138,10 @@ window.Quarto = {
 </script>
 
 <link rel="stylesheet" href="../styles.css">
-<link rel="alternate" type="application/rss+xml" title="Portfólio de Dados" href="index.xml" data-external="1"><meta property="og:title" content="Projetos desenvolvidos na liguagem de programação e estatística R – Portfólio de Dados">
+<link rel="alternate" type="application/rss+xml" title="Portfólio de Dados" href="index.xml" data-external="1"><meta property="og:title" content="Projetos em R – Portfólio de Dados">
 <meta property="og:description" content="Aqui você pode encontrar meus Projetos e Aprendizados.">
-<meta property="og:image" content="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/r.jpg">
+<meta property="og:image" content="https://welli45.github.io/portfolio-wellington.github.io/images/profile.png">
 <meta property="og:site_name" content="Portfólio de Dados">
-<meta property="og:image:alt" content="R">
-<meta property="og:image:height" content="514">
-<meta property="og:image:width" content="1024">
 <meta name="twitter:title" content="Portfólio // Wellington S. Souza">
 <meta name="twitter:description" content="Aqui você pode encontrar meus Projetos e Aprendizados.">
 <meta name="twitter:image" content="https://welli45.github.io/portfolio-wellington.github.io/cover.png">
@@ -154,7 +150,7 @@ window.Quarto = {
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
-<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar para o conteúdo principal</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -328,14 +324,14 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Sítio">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Portfólio de Dados</span>
     </a>
   </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Alternar de navegação" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -394,9 +390,9 @@ window.Quarto = {
             <div class="quarto-navbar-tools tools-wide">
     <a href="https://welli45.github.io/portfolio-wellington.github.io/" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-code-slash"></i></a>
     <a href="../projetos-PBI/index.xml" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-rss"></i></a>
-  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Alternar modo escuro" aria-label="Alternar modo escuro"><i class="bi"></i></button>
 </div>
-            <div id="quarto-search" class="" title="Search"></div>
+            <div id="quarto-search" class="" title="Procurar"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -404,25 +400,18 @@ window.Quarto = {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar"><div class="quarto-margin-header"><div class="margin-header-item">
-<p><a href="https://github.com/welli45">Welli45</a> © 2026 by <a href="https://github.com/welli45">Wellington S.</a></p>
-</div></div>
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(17)</span></div><div class="category" data-category="YW1vc3RyYWdlbSUyMGNvbXBsZXhh">amostragem complexa <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW1vc3RyYXM=">amostras <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW4lQzMlQTFsaXNlJTIwZGUlMjBkYWRvcw==">análise de dados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYQ==">Análise de Variância <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QU5PVkE=">ANOVA <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QVBJ">API <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QVJT">ARS <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2FydGElMjBkZSUyMGNvbnRyb2xl">carta de controle <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2F1c2ElMjBlJTIwZWZlaXRv">causa e efeito <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2klQzMlQUFuY2lhJTIwZGUlMjBkYWRvcw==">ciência de dados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGFkb3M=">dados <span class="quarto-category-count">(2)</span></div><div class="category" data-category="RGF0YVNlbmFkbw==">DataSenado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RGF0YVNVUw==">DataSUS <span class="quarto-category-count">(6)</span></div><div class="category" data-category="ZGVzaWd1YWxkYWRlJTIwcmFjaWFs">desigualdade racial <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RHVya2hlaW0=">Durkheim <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXN0YXQlQzMlQURzdGljYQ==">estatística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RXN0YXQlQzMlQURzdGljYQ==">Estatística <span class="quarto-category-count">(2)</span></div><div class="category" data-category="RVRM">ETL <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z2VzdCVDMyVBM28lMjBkYSUyMHF1YWxpZGFkZQ==">gestão da qualidade <span class="quarto-category-count">(4)</span></div><div class="category" data-category="Z2dwbG90Mg==">ggplot2 <span class="quarto-category-count">(4)</span></div><div class="category" data-category="SGFzZW5iYWxn">Hasenbalg <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aGlzdG9ncmFtYQ==">histograma <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aG9tb2dlbmVpZGFkZQ==">homogeneidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="SUJHRQ==">IBGE <span class="quarto-category-count">(4)</span></div><div class="category" data-category="aWJnZQ==">ibge <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aWdyYXBo">igraph <span class="quarto-category-count">(1)</span></div><div class="category" data-category="SXNoaWthd2E=">Ishikawa <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TWF0ZW0lQzMlQTF0aWNh">Matemática <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWF0cml6ZXM=">matrizes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWVyY2FkbyUyMGRlJTIwdHJhYmFsaG8=">mercado de trabalho <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bSVDMyVBOXRvZG9zLW11bHRpdmFyaWRhZG9z">métodos-multivaridados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bm9ybWFsaWRhZGU=">normalidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cC12YWx1ZQ==">p-value <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UGFyZXRv">Pareto <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UE5BRGM=">PNADc <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UE5T">PNS <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cG9sJUMzJUFEdGljYXMlMjBwJUMzJUJBYmxpY2Fz">políticas públicas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UG93ZXIlMjBCSQ==">Power BI <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJvdW5p">prouni <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cg==">r <span class="quarto-category-count">(15)</span></div><div class="category" data-category="Ug==">R <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UmVkZXMlMjBTb2NpYWlz">Redes Sociais <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYQ==">regressão logística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVsaWdpJUMzJUEzbw==">religião <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FuZA==">sand <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FuZWFtZW50bw==">saneamento <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2ElQzMlQkFkZQ==">saúde <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2ElQzMlQkFkZSUyMHAlQzMlQkFibGljYQ==">saúde pública <span class="quarto-category-count">(5)</span></div><div class="category" data-category="U2VuYWRv">Senado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U0lEUkE=">SIDRA <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2lkcmE=">sidra <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U0lN">SIM <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U0lOQVND">SINASC <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c29jaW9sb2dpYQ==">sociologia <span class="quarto-category-count">(2)</span></div><div class="category" data-category="c3VydmV5">survey <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dC10ZXN0">t-test <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUlMjBkZSUyMGhpcCVDMyVCM3Rlc2Vz">teste de hipóteses <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdA==">teste-t <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdC1hbW9zdHJhcy1pbmRlcGVuZGVudGVz">teste-t-amostras-independentes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdC1hbW9zdHJhcy1wYXJlYWRhcw==">teste-t-amostras-pareadas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="d2ViYXNjcmFwaW5n">webascraping <span class="quarto-category-count">(1)</span></div><div class="category" data-category="V1ZT">WVS <span class="quarto-category-count">(1)</span></div></div></div>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+    <h5 class="quarto-listing-category-title">Categorias</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">Tudo <span class="quarto-category-count">(17)</span></div><div class="category" data-category="YW1vc3RyYWdlbSUyMGNvbXBsZXhh">amostragem complexa <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW1vc3RyYXM=">amostras <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW4lQzMlQTFsaXNlJTIwZGUlMjBkYWRvcw==">análise de dados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYQ==">Análise de Variância <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QU5PVkE=">ANOVA <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QVBJ">API <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QVJT">ARS <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2FydGElMjBkZSUyMGNvbnRyb2xl">carta de controle <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2F1c2ElMjBlJTIwZWZlaXRv">causa e efeito <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2klQzMlQUFuY2lhJTIwZGUlMjBkYWRvcw==">ciência de dados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGFkb3M=">dados <span class="quarto-category-count">(2)</span></div><div class="category" data-category="RGF0YVNlbmFkbw==">DataSenado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RGF0YVNVUw==">DataSUS <span class="quarto-category-count">(6)</span></div><div class="category" data-category="ZGVzaWd1YWxkYWRlJTIwcmFjaWFs">desigualdade racial <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RHVya2hlaW0=">Durkheim <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXN0YXQlQzMlQURzdGljYQ==">estatística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RXN0YXQlQzMlQURzdGljYQ==">Estatística <span class="quarto-category-count">(2)</span></div><div class="category" data-category="RVRM">ETL <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Z2VzdCVDMyVBM28lMjBkYSUyMHF1YWxpZGFkZQ==">gestão da qualidade <span class="quarto-category-count">(4)</span></div><div class="category" data-category="Z2dwbG90Mg==">ggplot2 <span class="quarto-category-count">(4)</span></div><div class="category" data-category="SGFzZW5iYWxn">Hasenbalg <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aGlzdG9ncmFtYQ==">histograma <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aG9tb2dlbmVpZGFkZQ==">homogeneidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="SUJHRQ==">IBGE <span class="quarto-category-count">(4)</span></div><div class="category" data-category="aWJnZQ==">ibge <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aWdyYXBo">igraph <span class="quarto-category-count">(1)</span></div><div class="category" data-category="SXNoaWthd2E=">Ishikawa <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TWF0ZW0lQzMlQTF0aWNh">Matemática <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWF0cml6ZXM=">matrizes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWVyY2FkbyUyMGRlJTIwdHJhYmFsaG8=">mercado de trabalho <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bSVDMyVBOXRvZG9zLW11bHRpdmFyaWRhZG9z">métodos-multivaridados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bm9ybWFsaWRhZGU=">normalidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cC12YWx1ZQ==">p-value <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UGFyZXRv">Pareto <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UE5BRGM=">PNADc <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UE5T">PNS <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cG9sJUMzJUFEdGljYXMlMjBwJUMzJUJBYmxpY2Fz">políticas públicas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UG93ZXIlMjBCSQ==">Power BI <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJvdW5p">prouni <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cg==">r <span class="quarto-category-count">(15)</span></div><div class="category" data-category="Ug==">R <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UmVkZXMlMjBTb2NpYWlz">Redes Sociais <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYQ==">regressão logística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVsaWdpJUMzJUEzbw==">religião <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FuZA==">sand <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FuZWFtZW50bw==">saneamento <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2ElQzMlQkFkZQ==">saúde <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2ElQzMlQkFkZSUyMHAlQzMlQkFibGljYQ==">saúde pública <span class="quarto-category-count">(5)</span></div><div class="category" data-category="U2VuYWRv">Senado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U0lEUkE=">SIDRA <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2lkcmE=">sidra <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U0lN">SIM <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U0lOQVND">SINASC <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c29jaW9sb2dpYQ==">sociologia <span class="quarto-category-count">(2)</span></div><div class="category" data-category="c3VydmV5">survey <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dC10ZXN0">t-test <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUlMjBkZSUyMGhpcCVDMyVCM3Rlc2Vz">teste de hipóteses <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdA==">teste-t <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdC1hbW9zdHJhcy1pbmRlcGVuZGVudGVz">teste-t-amostras-independentes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdC1hbW9zdHJhcy1wYXJlYWRhcw==">teste-t-amostras-pareadas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="d2ViYXNjcmFwaW5n">webascraping <span class="quarto-category-count">(1)</span></div><div class="category" data-category="V1ZT">WVS <span class="quarto-category-count">(1)</span></div></div></div>
 <!-- main -->
 <main class="content column-page-left" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Projetos desenvolvidos na liguagem de programação e estatística R</h1>
-<p class="subtitle lead">Aqui você tem acesso aos projetos que desenvolvi em R e Rstudio</p>
+<h1 class="title">Projetos em R</h1>
+<p class="subtitle lead">Análises, tutoriais e projetos que desenvolvi em R e RStudio</p>
 </div>
 
-<div>
-  <div class="description">
-    R é uma linguagem versátil, desenvolvida por dois pesquisadores do departamento de Estatística da Universidade Auckland, na Nova Zelândia. Ela surgiu a partir da necessidade de um programa que auxiliasse na manipulação, análise e visualização de dados. <a href="https://blog.betrybe.com/linguagem-de-programacao/linguagem-r-tudo-sobre/">Fonte</a>
-  </div>
-</div>
 
 
 <div class="quarto-title-meta column-page-left">
@@ -437,568 +426,355 @@ window.Quarto = {
 </header>
 
 
-<p><img src="r.jpg" class="img-fluid" style="width:50.0%" alt="R"></p>
-<!-- ### Featured Posts
-:::{#featured}
-:::
-
-<br></br>
---- -->
-<p><br><br></p>
-<!-- ### All Posts -->
-<div id="listing-posts" class="quarto-listing quarto-listing-container-default">
+<div id="listing-posts" class="quarto-listing quarto-listing-container-grid">
 <div class="listing-actions-group">
    <div class="input-group input-group-sm quarto-listing-sort">
     <span class="input-group-text"><i class="bi bi-sort-down"></i></span>
-    <select id="listing-posts-sort" class="form-select" aria-label="Order By" onchange="window['quarto-listings']['listing-posts'].sort(this.options[this.selectedIndex].value, { order: this.options[this.selectedIndex].getAttribute('data-direction')})">
-      <option value="" disabled="" selected="" hidden="">Order By</option>
-      <option value="index" data-direction="asc">Default</option>
+    <select id="listing-posts-sort" class="form-select" aria-label="Ordenar por" onchange="window['quarto-listings']['listing-posts'].sort(this.options[this.selectedIndex].value, { order: this.options[this.selectedIndex].getAttribute('data-direction')})">
+      <option value="" disabled="" selected="" hidden="">Ordenar por</option>
+      <option value="index" data-direction="asc">Pré-selecionado</option>
+      <option value="listing-title" data-direction="asc">
+        Título
+      </option>
       <option value="listing-date-sort" data-direction="asc">
-        Date - Oldest
+        Data - Mais velho
       </option>
       <option value="listing-date-sort" data-direction="desc">
-        Date - Newest
-      </option>
-      <option value="listing-author" data-direction="asc">
-        Author
+        Data - O mais novo
       </option>
     </select>
   </div>
     <div class="input-group input-group-sm quarto-listing-filter">
       <span class="input-group-text"><i class="bi bi-search"></i></span>
-      <input type="text" class="search form-control" placeholder="Filter">
+      <input type="text" class="search form-control" placeholder="Filtro">
     </div>
 </div>
-<div class="list quarto-listing-default">
-<div class="quarto-post image-left" data-index="0" data-categories="SUJHRSUyQ1NJRFJBJTJDciUyQ0FQSSUyQ0VUTCUyQ3NhbmVhbWVudG8lMkNwb2wlQzMlQUR0aWNhcyUyMHAlQzMlQkFibGljYXM=" data-listing-date-sort="1788836400000" data-listing-file-modified-sort="1798413618522" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="6" data-listing-word-count-sort="1141">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' src="posts/projeto-agua-tratada_files/figure-html/unnamed-chunk-4-1.png" alt="Gráfico de linhas do percentual de municípios com tratamento de água por região em 2000, 2008 e 2017. O Norte sobe de 43,7% para 78% e recua para 77,1%; as demais regiões terminam acima de 90%."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">Água tratada chegou a 94% dos municípios, mas recuou no Norte e no Nordeste</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">Coleta automatizada de dados do IBGE e análise regional em R</a>
+<div class="list grid quarto-listing-cols-2">
+<div class="g-col-1" data-index="0" data-categories="SUJHRSUyQ1NJRFJBJTJDciUyQ0FQSSUyQ0VUTCUyQ3NhbmVhbWVudG8lMkNwb2wlQzMlQUR0aWNhcyUyMHAlQzMlQkFibGljYXM=" data-listing-date-sort="1788836400000" data-listing-file-modified-sort="1798413618522" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="6" data-listing-word-count-sort="1141">
+<a href="../projetos-R/posts/projeto-agua-tratada.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="posts/projeto-agua-tratada_files/figure-html/unnamed-chunk-4-1.png" alt="Gráfico de linhas do percentual de municípios com tratamento de água por região em 2000, 2008 e 2017. O Norte sobe de 43,7% para 78% e recua para 77,1%; as demais regiões terminam acima de 90%." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Água tratada chegou a 94% dos municípios, mas recuou no Norte e no Nordeste
+</h5>
+<div class="card-subtitle listing-subtitle">
+Coleta automatizada de dados do IBGE e análise regional em R
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">
-<p>Como o tratamento da água evoluiu nos municípios brasileiros entre 2000, 2008 e 2017, com dados coletados direto da API do IBGE</p>
-</a>
-</div>
-</div>
-<div class="metadata">
-<a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-08 September 2026
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">6 min</div>
-</a>
+8 set 2026
 </div>
 </div>
-<div class="quarto-post image-left" data-index="1" data-categories="RGF0YVNVUyUyQ1NJTkFTQyUyQ3IlMkNzb2Npb2xvZ2lhJTJDSGFzZW5iYWxnJTJDZGVzaWd1YWxkYWRlJTIwcmFjaWFsJTJDc2ElQzMlQkFkZSUyMHAlQzMlQkFibGljYQ==" data-listing-date-sort="1786417200000" data-listing-file-modified-sort="1798413990838" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="10" data-listing-word-count-sort="1908">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-prenatal-hasenbalg.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' src="posts/projeto-prenatal-hasenbalg_files/figure-html/unnamed-chunk-4-1.png" alt="Percentual de mães com 7 ou mais consultas de pré-natal por escolaridade. Em todos os cinco níveis, as mães brancas têm percentual maior do que as negras."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-prenatal-hasenbalg.html" class="no-external-icon">Mães negras têm menos pré-natal, mesmo com a mesma escolaridade: testando Hasenbalg com o DataSUS</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-prenatal-hasenbalg.html" class="no-external-icon">Raça, classe e território em 7 milhões de nascimentos, com R</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/projeto-prenatal-hasenbalg.html" class="no-external-icon">
-<p>A desigualdade racial é só desigualdade de classe? Um teste da tese de Carlos Hasenbalg com os registros de nascimento de 2023 a 2025</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="1" data-categories="RGF0YVNVUyUyQ1NJTkFTQyUyQ3IlMkNzb2Npb2xvZ2lhJTJDSGFzZW5iYWxnJTJDZGVzaWd1YWxkYWRlJTIwcmFjaWFsJTJDc2ElQzMlQkFkZSUyMHAlQzMlQkFibGljYQ==" data-listing-date-sort="1786417200000" data-listing-file-modified-sort="1798413990838" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="10" data-listing-word-count-sort="1908">
+<a href="../projetos-R/posts/projeto-prenatal-hasenbalg.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="posts/projeto-prenatal-hasenbalg_files/figure-html/unnamed-chunk-4-1.png" alt="Percentual de mães com 7 ou mais consultas de pré-natal por escolaridade. Em todos os cinco níveis, as mães brancas têm percentual maior do que as negras." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Mães negras têm menos pré-natal, mesmo com a mesma escolaridade: testando Hasenbalg com o DataSUS
+</h5>
+<div class="card-subtitle listing-subtitle">
+Raça, classe e território em 7 milhões de nascimentos, com R
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/projeto-prenatal-hasenbalg.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-11 August 2026
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">10 min</div>
-</a>
+11 ago 2026
 </div>
 </div>
-<div class="quarto-post image-left" data-index="2" data-categories="RGF0YVNVUyUyQ1NJTSUyQ0lCR0UlMkNyJTJDc29jaW9sb2dpYSUyQ0R1cmtoZWltJTJDc2ElQzMlQkFkZSUyMHAlQzMlQkFibGljYQ==" data-listing-date-sort="1783998000000" data-listing-file-modified-sort="1798413990541" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="14" data-listing-word-count-sort="2781">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-suicidio-durkheim.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' src="posts/projeto-suicidio-durkheim_files/figure-html/unnamed-chunk-5-1.png" alt="Coeficiente de preservação por idade e sexo, 2008 a 2010. Fica acima de 1 dos 20 aos 69 anos para homens e mulheres e se aproxima de 1 a partir dos 70."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-suicidio-durkheim.html" class="no-external-icon">O que Durkheim acertaria sobre o Brasil de hoje? Testando O Suicídio com dados do DataSUS</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-suicidio-durkheim.html" class="no-external-icon">Sexo, casamento, religião e estações do ano em dados oficiais, com R</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/projeto-suicidio-durkheim.html" class="no-external-icon">
-<p>Quatro teses do livro de 1897 confrontadas com os registros de mortalidade do DataSUS e os Censos de 2010 e 2022</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="2" data-categories="RGF0YVNVUyUyQ1NJTSUyQ0lCR0UlMkNyJTJDc29jaW9sb2dpYSUyQ0R1cmtoZWltJTJDc2ElQzMlQkFkZSUyMHAlQzMlQkFibGljYQ==" data-listing-date-sort="1783998000000" data-listing-file-modified-sort="1798413990541" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="14" data-listing-word-count-sort="2781">
+<a href="../projetos-R/posts/projeto-suicidio-durkheim.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="posts/projeto-suicidio-durkheim_files/figure-html/unnamed-chunk-5-1.png" alt="Coeficiente de preservação por idade e sexo, 2008 a 2010. Fica acima de 1 dos 20 aos 69 anos para homens e mulheres e se aproxima de 1 a partir dos 70." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+O que Durkheim acertaria sobre o Brasil de hoje? Testando O Suicídio com dados do DataSUS
+</h5>
+<div class="card-subtitle listing-subtitle">
+Sexo, casamento, religião e estações do ano em dados oficiais, com R
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/projeto-suicidio-durkheim.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-14 July 2026
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">14 min</div>
-</a>
+14 jul 2026
 </div>
 </div>
-<div class="quarto-post image-left" data-index="3" data-categories="ciUyQ2dncGxvdDIlMkNnZXN0JUMzJUEzbyUyMGRhJTIwcXVhbGlkYWRlJTJDaGlzdG9ncmFtYSUyQ0RhdGFTVVMlMkNzYSVDMyVCQWRlJTIwcCVDMyVCQWJsaWNh" data-listing-date-sort="1781578800000" data-listing-file-modified-sort="1798413587236" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="8" data-listing-word-count-sort="1580">
-<div class="thumbnail"><a href="../projetos-R/posts/ferramenta-histograma.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' src="posts/ferramenta-histograma_files/figure-html/unnamed-chunk-3-1.png" alt="Histograma da taxa de cesárea dos municípios em 2025. A maior parte está entre 50% e 80%, e quase nenhum município fica até 15%."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/ferramenta-histograma.html" class="no-external-icon">Histograma em R: o que a média esconde sobre as cesáreas no Brasil</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/ferramenta-histograma.html" class="no-external-icon">Distribuição, intervalo das barras e estratificação com dados do DataSUS</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/ferramenta-histograma.html" class="no-external-icon">
-<p>Como ler e construir um histograma em R, escolher o tamanho dos intervalos e estratificar, com a taxa de cesárea dos municípios em 2025</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="3" data-categories="ciUyQ2dncGxvdDIlMkNnZXN0JUMzJUEzbyUyMGRhJTIwcXVhbGlkYWRlJTJDaGlzdG9ncmFtYSUyQ0RhdGFTVVMlMkNzYSVDMyVCQWRlJTIwcCVDMyVCQWJsaWNh" data-listing-date-sort="1781578800000" data-listing-file-modified-sort="1798413587236" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="8" data-listing-word-count-sort="1580">
+<a href="../projetos-R/posts/ferramenta-histograma.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="posts/ferramenta-histograma_files/figure-html/unnamed-chunk-3-1.png" alt="Histograma da taxa de cesárea dos municípios em 2025. A maior parte está entre 50% e 80%, e quase nenhum município fica até 15%." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Histograma em R: o que a média esconde sobre as cesáreas no Brasil
+</h5>
+<div class="card-subtitle listing-subtitle">
+Distribuição, intervalo das barras e estratificação com dados do DataSUS
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/ferramenta-histograma.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-16 June 2026
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">8 min</div>
-</a>
+16 jun 2026
 </div>
 </div>
-<div class="quarto-post image-left" data-index="4" data-categories="ciUyQ3JlZ3Jlc3MlQzMlQTNvJTIwbG9nJUMzJUFEc3RpY2ElMkNzdXJ2ZXklMkNyZWxpZ2klQzMlQTNvJTJDbWVyY2FkbyUyMGRlJTIwdHJhYmFsaG8lMkNXVlM=" data-listing-date-sort="1778554800000" data-listing-file-modified-sort="1798413618205" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="8" data-listing-word-count-sort="1598">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' src="posts/projeto-religiao-trabalho_files/figure-html/unnamed-chunk-5-1.png" alt="Gráfico das razões de chances de ter trabalho, com intervalos de 95%. Pessoas de 25 a 54 anos e com mais escolaridade têm mais chance; mulheres e pessoas de 65 anos ou mais têm menos."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">Ir ao culto aumenta a chance de trabalhar? Um teste com regressão logística em R</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">Religião e mercado de trabalho no Brasil com dados do World Values Survey</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">
-<p>Frequência a cultos, idade, sexo e escolaridade: o que está associado a ter trabalho no Brasil, com amostra ponderada e regressão logística</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="4" data-categories="ciUyQ3JlZ3Jlc3MlQzMlQTNvJTIwbG9nJUMzJUFEc3RpY2ElMkNzdXJ2ZXklMkNyZWxpZ2klQzMlQTNvJTJDbWVyY2FkbyUyMGRlJTIwdHJhYmFsaG8lMkNXVlM=" data-listing-date-sort="1778554800000" data-listing-file-modified-sort="1798413618205" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="8" data-listing-word-count-sort="1598">
+<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="posts/projeto-religiao-trabalho_files/figure-html/unnamed-chunk-5-1.png" alt="Gráfico das razões de chances de ter trabalho, com intervalos de 95%. Pessoas de 25 a 54 anos e com mais escolaridade têm mais chance; mulheres e pessoas de 65 anos ou mais têm menos." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Ir ao culto aumenta a chance de trabalhar? Um teste com regressão logística em R
+</h5>
+<div class="card-subtitle listing-subtitle">
+Religião e mercado de trabalho no Brasil com dados do World Values Survey
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-12 May 2026
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">8 min</div>
-</a>
+12 mai 2026
 </div>
 </div>
-<div class="quarto-post image-left" data-index="5" data-categories="ciUyQ2dncGxvdDIlMkNnZXN0JUMzJUEzbyUyMGRhJTIwcXVhbGlkYWRlJTJDY2FydGElMjBkZSUyMGNvbnRyb2xlJTJDRGF0YVNVUyUyQ3NhJUMzJUJBZGUlMjBwJUMzJUJBYmxpY2E=" data-listing-date-sort="1774926000000" data-listing-file-modified-sort="1798413586921" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="8" data-listing-word-count-sort="1502">
-<div class="thumbnail"><a href="../projetos-R/posts/ferramenta-carta-controle.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' src="posts/ferramenta-carta-controle_files/figure-html/unnamed-chunk-5-1.png" alt="Carta de controle da razão de mortalidade materna mensal, 2013 a 2025. Os pontos ficam dentro dos limites até o início de 2020, saem para cima na pandemia, com pico de 204 em abril de 2021, e voltam aos limites em 2022."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/ferramenta-carta-controle.html" class="no-external-icon">Carta de controle em R: como os dados mostraram o impacto da pandemia na mortalidade materna</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/ferramenta-carta-controle.html" class="no-external-icon">Controle estatístico de processo com dados mensais do DataSUS</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/ferramenta-carta-controle.html" class="no-external-icon">
-<p>Como construir uma carta de controle em R para separar variação normal de sinal de alerta, com a mortalidade materna de 2013 a 2025</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="5" data-categories="ciUyQ2dncGxvdDIlMkNnZXN0JUMzJUEzbyUyMGRhJTIwcXVhbGlkYWRlJTJDY2FydGElMjBkZSUyMGNvbnRyb2xlJTJDRGF0YVNVUyUyQ3NhJUMzJUJBZGUlMjBwJUMzJUJBYmxpY2E=" data-listing-date-sort="1774926000000" data-listing-file-modified-sort="1798413586921" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="8" data-listing-word-count-sort="1502">
+<a href="../projetos-R/posts/ferramenta-carta-controle.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="posts/ferramenta-carta-controle_files/figure-html/unnamed-chunk-5-1.png" alt="Carta de controle da razão de mortalidade materna mensal, 2013 a 2025. Os pontos ficam dentro dos limites até o início de 2020, saem para cima na pandemia, com pico de 204 em abril de 2021, e voltam aos limites em 2022." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Carta de controle em R: como os dados mostraram o impacto da pandemia na mortalidade materna
+</h5>
+<div class="card-subtitle listing-subtitle">
+Controle estatístico de processo com dados mensais do DataSUS
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/ferramenta-carta-controle.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-31 March 2026
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">8 min</div>
-</a>
+31 mar 2026
 </div>
 </div>
-<div class="quarto-post image-left" data-index="6" data-categories="SUJHRSUyQ3IlMkNQTlMlMkNzYSVDMyVCQWRlJTJDYW1vc3RyYWdlbSUyMGNvbXBsZXhhJTJDUG93ZXIlMjBCSQ==" data-listing-date-sort="1771902000000" data-listing-file-modified-sort="1798413617886" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="9" data-listing-word-count-sort="1751">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' src="posts/projeto-PNS_files/figure-html/unnamed-chunk-10-1.png" alt="Gráfico de barras da prevalência de obesidade por faixa de idade em 2013 e 2019. O maior valor é o da faixa de 45 a 59 anos em 2019, com 36,1%."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">Obesidade no Brasil passou de 20,8% para 25,9% dos adultos: analisando a PNS em R</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">Análise de amostra complexa com PNSIBGE e survey</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">
-<p>Como calcular a prevalência de obesidade e de excesso de peso com os microdados da Pesquisa Nacional de Saúde de 2013 e 2019, respeitando o plano amostral</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="6" data-categories="SUJHRSUyQ3IlMkNQTlMlMkNzYSVDMyVCQWRlJTJDYW1vc3RyYWdlbSUyMGNvbXBsZXhhJTJDUG93ZXIlMjBCSQ==" data-listing-date-sort="1771902000000" data-listing-file-modified-sort="1798413617886" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="9" data-listing-word-count-sort="1751">
+<a href="../projetos-R/posts/projeto-PNS.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="posts/projeto-PNS_files/figure-html/unnamed-chunk-10-1.png" alt="Gráfico de barras da prevalência de obesidade por faixa de idade em 2013 e 2019. O maior valor é o da faixa de 45 a 59 anos em 2019, com 36,1%." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Obesidade no Brasil passou de 20,8% para 25,9% dos adultos: analisando a PNS em R
+</h5>
+<div class="card-subtitle listing-subtitle">
+Análise de amostra complexa com PNSIBGE e survey
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-24 February 2026
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">9 min</div>
-</a>
+24 fev 2026
 </div>
 </div>
-<div class="quarto-post image-left" data-index="7" data-categories="ciUyQ2dncGxvdDIlMkNnZXN0JUMzJUEzbyUyMGRhJTIwcXVhbGlkYWRlJTJDUGFyZXRvJTJDRGF0YVNVUyUyQ3NhJUMzJUJBZGUlMjBwJUMzJUJBYmxpY2E=" data-listing-date-sort="1768878000000" data-listing-file-modified-sort="1798413586608" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="8" data-listing-word-count-sort="1520">
-<div class="thumbnail"><a href="../projetos-R/posts/ferramenta-pareto.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="posts/ferramenta-pareto_files/figure-html/unnamed-chunk-4-1.png" alt="Diagrama de Pareto dos óbitos evitáveis por tipo de cuidado. Atenção à mulher na gestação lidera, seguida de atenção ao recém-nascido, diagnóstico e tratamento, promoção da saúde, atenção ao parto e imunização."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/ferramenta-pareto.html" class="no-external-icon">Diagrama de Pareto em R: por onde começar a reduzir mortes evitáveis na infância</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/ferramenta-pareto.html" class="no-external-icon">Priorização de causas com ggplot2 e dados do DataSUS</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/ferramenta-pareto.html" class="no-external-icon">
-<p>Como construir um diagrama de Pareto em R e quando a regra 80/20 funciona, com os óbitos evitáveis de menores de 5 anos</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="7" data-categories="ciUyQ2dncGxvdDIlMkNnZXN0JUMzJUEzbyUyMGRhJTIwcXVhbGlkYWRlJTJDUGFyZXRvJTJDRGF0YVNVUyUyQ3NhJUMzJUJBZGUlMjBwJUMzJUJBYmxpY2E=" data-listing-date-sort="1768878000000" data-listing-file-modified-sort="1798413586608" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="8" data-listing-word-count-sort="1520">
+<a href="../projetos-R/posts/ferramenta-pareto.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="posts/ferramenta-pareto_files/figure-html/unnamed-chunk-4-1.png" alt="Diagrama de Pareto dos óbitos evitáveis por tipo de cuidado. Atenção à mulher na gestação lidera, seguida de atenção ao recém-nascido, diagnóstico e tratamento, promoção da saúde, atenção ao parto e imunização." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Diagrama de Pareto em R: por onde começar a reduzir mortes evitáveis na infância
+</h5>
+<div class="card-subtitle listing-subtitle">
+Priorização de causas com ggplot2 e dados do DataSUS
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/ferramenta-pareto.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-20 January 2026
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">8 min</div>
-</a>
+20 jan 2026
 </div>
 </div>
-<div class="quarto-post image-left" data-index="8" data-categories="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYSUyQ0FOT1ZB" data-listing-date-sort="1735354800000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="830">
-<div class="thumbnail"><a href="../projetos-R/posts/anova.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="images\09-anova\anova.png"  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/anova.html" class="no-external-icon">ANOVA</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/anova.html" class="no-external-icon">Aplicação em R</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/anova.html" class="no-external-icon">
-<p>Esse documento foi desenvolvido para organizar meus estudos em Análise de Variância - ANOVA.</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="8" data-categories="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYSUyQ0FOT1ZB" data-listing-date-sort="1735354800000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="830">
+<a href="../projetos-R/posts/anova.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="images/09-anova/anova.png" style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+ANOVA
+</h5>
+<div class="card-subtitle listing-subtitle">
+Aplicação em R
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/anova.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-28 December 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">5 min</div>
-</a>
+28 dez 2024
 </div>
 </div>
-<div class="quarto-post image-left" data-index="9" data-categories="TWF0ZW0lQzMlQTF0aWNhJTJDUiUyQ21hdHJpemVzJTJDbSVDMyVBOXRvZG9zLW11bHRpdmFyaWRhZG9z" data-listing-date-sort="1722654000000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2265">
-<div class="thumbnail"><a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="images\06.matriz\OIP.jpg" alt="Matriz"  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">Introdução Álgebra Matricial</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">Aplicação em R</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">
-<p>Esse documento foi desenvolvido para organizar meus estudos em álgebra matricial aplicada em R. Aqui você encontrará conceitos, definições, propriedades e aplicações de matrizes e vetores em R.</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="9" data-categories="TWF0ZW0lQzMlQTF0aWNhJTJDUiUyQ21hdHJpemVzJTJDbSVDMyVBOXRvZG9zLW11bHRpdmFyaWRhZG9z" data-listing-date-sort="1722654000000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2265">
+<a href="../projetos-R/posts/algebra-matricial.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' src="images/06.matriz/OIP.jpg" alt="Matriz" style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Introdução Álgebra Matricial
+</h5>
+<div class="card-subtitle listing-subtitle">
+Aplicação em R
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-03 August 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">12 min</div>
-</a>
+3 ago 2024
 </div>
 </div>
-<div class="quarto-post image-left" data-index="10" data-categories="dC10ZXN0JTJDciUyQ2Ftb3N0cmFzJTJDcC12YWx1ZSUyQ25vcm1hbGlkYWRlJTJDaG9tb2dlbmVpZGFkZSUyQ3Rlc3RlLXQlMkNlc3RhdCVDMyVBRHN0aWNhJTJDY2klQzMlQUFuY2lhJTIwZGUlMjBkYWRvcyUyQ2FuJUMzJUExbGlzZSUyMGRlJTIwZGFkb3MlMkN0ZXN0ZSUyMGRlJTIwaGlwJUMzJUIzdGVzZXMlMkN0ZXN0ZS10LWFtb3N0cmFzLWluZGVwZW5kZW50ZXMlMkN0ZXN0ZS10LWFtb3N0cmFzLXBhcmVhZGFz" data-listing-date-sort="1716606000000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2597">
-<div class="thumbnail"><a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="images\05.test-t\OIP.jpg" alt="Curva-Normal"  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">Teste T para amostras independentes e amostras pareadas</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">Aplicação em R</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">
-<p>O tutorial inclui exemplos de como realizar o teste T para amostras independentes e pareadas e verificar pressupostos com comandos específicos no R, além de apresentar gráficos e tabelas para auxiliar na interpretação dos dados.</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="10" data-categories="dC10ZXN0JTJDciUyQ2Ftb3N0cmFzJTJDcC12YWx1ZSUyQ25vcm1hbGlkYWRlJTJDaG9tb2dlbmVpZGFkZSUyQ3Rlc3RlLXQlMkNlc3RhdCVDMyVBRHN0aWNhJTJDY2klQzMlQUFuY2lhJTIwZGUlMjBkYWRvcyUyQ2FuJUMzJUExbGlzZSUyMGRlJTIwZGFkb3MlMkN0ZXN0ZSUyMGRlJTIwaGlwJUMzJUIzdGVzZXMlMkN0ZXN0ZS10LWFtb3N0cmFzLWluZGVwZW5kZW50ZXMlMkN0ZXN0ZS10LWFtb3N0cmFzLXBhcmVhZGFz" data-listing-date-sort="1716606000000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2597">
+<a href="../projetos-R/posts/Script-Teste-T.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="images/05.test-t/OIP.jpg" alt="Curva-Normal" style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Teste T para amostras independentes e amostras pareadas
+</h5>
+<div class="card-subtitle listing-subtitle">
+Aplicação em R
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-25 May 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">13 min</div>
-</a>
+25 mai 2024
 </div>
 </div>
-<div class="quarto-post image-left" data-index="11" data-categories="cHJvdW5pJTJDciUyQ2RhZG9zJTJDRXN0YXQlQzMlQURzdGljYQ==" data-listing-date-sort="1715223600000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1106">
-<div class="thumbnail"><a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="images\04.prouni\logo_prouni.svg" alt="ProUni"  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">Análise de dados do Programa Universidade para Todos (ProUni)</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">Análise dos dados com o R - EM CONSTRUÇÃO…</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">
-<p>O relatório traz algumas análises dos dados disponíveis no portal Dados Abertos</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="11" data-categories="cHJvdW5pJTJDciUyQ2RhZG9zJTJDRXN0YXQlQzMlQURzdGljYQ==" data-listing-date-sort="1715223600000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1106">
+<a href="../projetos-R/posts/analise-PROUNI.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="images/04.prouni/logo_prouni.svg" alt="ProUni" style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Análise de dados do Programa Universidade para Todos (ProUni)
+</h5>
+<div class="card-subtitle listing-subtitle">
+Análise dos dados com o R - EM CONSTRUÇÃO…
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-09 May 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">6 min</div>
-</a>
+9 mai 2024
 </div>
 </div>
-<div class="quarto-post image-left" data-index="12" data-categories="U2VuYWRvJTJDciUyQ0RhdGFTZW5hZG8lMkNFc3RhdCVDMyVBRHN0aWNh" data-listing-date-sort="1714705200000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="16" data-listing-word-count-sort="3009">
-<div class="thumbnail"><a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="images\03.dataSenado\Logo_Senado_Federal_Brasil.png" alt="DataSenado"  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">Análise de dados da pesquisa DataSenado</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">Análise dos dados com o R - EM CONSTRUÇÃO…</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">
-<p>Estimativas pontuais considerando o delineamento amostral</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="12" data-categories="U2VuYWRvJTJDciUyQ0RhdGFTZW5hZG8lMkNFc3RhdCVDMyVBRHN0aWNh" data-listing-date-sort="1714705200000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="16" data-listing-word-count-sort="3009">
+<a href="../projetos-R/posts/analise-DataSenado.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="images/03.dataSenado/Logo_Senado_Federal_Brasil.png" alt="DataSenado" style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Análise de dados da pesquisa DataSenado
+</h5>
+<div class="card-subtitle listing-subtitle">
+Análise dos dados com o R - EM CONSTRUÇÃO…
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-03 May 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">16 min</div>
-</a>
+3 mai 2024
 </div>
 </div>
-<div class="quarto-post image-left" data-index="13" data-categories="SUJHRSUyQ3IlMkNQTkFEYyUyQ2RhZG9z" data-listing-date-sort="1713063600000" data-listing-file-modified-sort="1798406942098" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1370">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="images\07.pnadc\pnadc.webp" alt="pnadc"  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">Acessando dados da PNADC disponíveis no site do IBGE com o pacote PNADcIBGE</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">Tutorial PNADcIBGE</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">
-<p>A PNAD Contínua nvestiga as características econômicas e sociais da população, principalmente aquelas relacionadas ao mercado de trabalho</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="13" data-categories="SUJHRSUyQ3IlMkNQTkFEYyUyQ2RhZG9z" data-listing-date-sort="1713063600000" data-listing-file-modified-sort="1798406942098" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1370">
+<a href="../projetos-R/posts/projeto-PNADc.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="images/07.pnadc/pnadc.webp" alt="pnadc" style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Acessando dados da PNADC disponíveis no site do IBGE com o pacote PNADcIBGE
+</h5>
+<div class="card-subtitle listing-subtitle">
+Tutorial PNADcIBGE
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-14 April 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">7 min</div>
-</a>
+14 abr 2024
 </div>
 </div>
-<div class="quarto-post image-left" data-index="14" data-categories="d2ViYXNjcmFwaW5nJTJDciUyQ3NpZHJhJTJDaWJnZQ==" data-listing-date-sort="1707620400000" data-listing-file-modified-sort="1798406942099" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="572">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="images\01.sidrar\sidra.png" alt="SIDRAr"  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">Acessando dados disponíveis no SIDRA IBGE com o pacote sidrar</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">Interface R para a API do SIDRA</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">
-<p>O pacote R sidrar busca fornecer acesso direto aos dados do SIDRA - Sistema IBGE de Recuperação Automática - dentro do ambiente R de forma fácil e flexível.</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="14" data-categories="d2ViYXNjcmFwaW5nJTJDciUyQ3NpZHJhJTJDaWJnZQ==" data-listing-date-sort="1707620400000" data-listing-file-modified-sort="1798406942099" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="572">
+<a href="../projetos-R/posts/projeto-sidrar.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="images/01.sidrar/sidra.png" alt="SIDRAr" style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Acessando dados disponíveis no SIDRA IBGE com o pacote sidrar
+</h5>
+<div class="card-subtitle listing-subtitle">
+Interface R para a API do SIDRA
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-11 February 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">3 min</div>
-</a>
+11 fev 2024
 </div>
 </div>
-<div class="quarto-post image-left" data-index="15" data-categories="QVJTJTJDciUyQ1JlZGVzJTIwU29jaWFpcyUyQ2lncmFwaCUyQ3NhbmQ=" data-listing-date-sort="1707620400000" data-listing-file-modified-sort="1798406942098" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="988">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="images\02.ars\Rplot.png" alt="Gráfico"  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">Análise de Redes Usando R</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">Introdução à Análise de Redes Usando R</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">
-<p>Este tutorial é uma introdução à análise de redes usando R.</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="15" data-categories="QVJTJTJDciUyQ1JlZGVzJTIwU29jaWFpcyUyQ2lncmFwaCUyQ3NhbmQ=" data-listing-date-sort="1707620400000" data-listing-file-modified-sort="1798406942098" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="988">
+<a href="../projetos-R/posts/projeto-ARS.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="images/02.ars/Rplot.png" alt="Gráfico" style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Análise de Redes Usando R
+</h5>
+<div class="card-subtitle listing-subtitle">
+Introdução à Análise de Redes Usando R
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-11 February 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">5 min</div>
-</a>
+11 fev 2024
 </div>
 </div>
-<div class="quarto-post image-left" data-index="16" data-categories="ciUyQ2dncGxvdDIlMkNJc2hpa2F3YSUyQ2NhdXNhJTIwZSUyMGVmZWl0byUyQ2dlc3QlQzMlQTNvJTIwZGElMjBxdWFsaWRhZGUlMkNEYXRhU1VT" data-listing-date-sort="1705719600000" data-listing-file-modified-sort="1798413219945" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="9" data-listing-word-count-sort="1724">
-<div class="thumbnail"><a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">
-
-<p class="card-img-top"><img loading='lazy' data-src="posts/causa-efeito_files/figure-html/unnamed-chunk-3-1.png" alt="Diagrama de Ishikawa. O problema é ter menos de 7 consultas de pré-natal. As categorias de causas são território, serviço de saúde, informação, renda e trabalho, acolhimento e gestão, com três causas possíveis em cada."  class="thumbnail-image card-img"/></p>
-
-</a></div>
-<div class="body">
-<h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">Diagrama de Ishikawa em R: das causas possíveis ao teste com dados</a>
-</h3>
-<div class="listing-subtitle">
-<a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">Aplicação em R</a>
 </div>
-<div class="listing-description">
-<a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">
-<p>Como criar um diagrama de Ishikawa (espinha de peixe, ou causa e efeito) com ggplot2 e usar dados reais para testar as hipóteses que ele levanta</p>
-</a>
+</div></a>
 </div>
+<div class="g-col-1" data-index="16" data-categories="ciUyQ2dncGxvdDIlMkNJc2hpa2F3YSUyQ2NhdXNhJTIwZSUyMGVmZWl0byUyQ2dlc3QlQzMlQTNvJTIwZGElMjBxdWFsaWRhZGUlMkNEYXRhU1VT" data-listing-date-sort="1705719600000" data-listing-file-modified-sort="1798413219945" data-listing-date-modified-sort="1798340400000" data-listing-reading-time-sort="9" data-listing-word-count-sort="1724">
+<a href="../projetos-R/posts/causa-efeito.html" class="quarto-grid-link no-external-icon">
+<div class="quarto-grid-item card h-100 card-left">
+<p class="card-img-top"><img loading='lazy' data-src="posts/causa-efeito_files/figure-html/unnamed-chunk-3-1.png" alt="Diagrama de Ishikawa. O problema é ter menos de 7 consultas de pré-natal. As categorias de causas são território, serviço de saúde, informação, renda e trabalho, acolhimento e gestão, com três causas possíveis em cada." style="height: 210px;"  class="thumbnail-image card-img"/></p>
+<div class="card-body post-contents">
+<h5 class="no-anchor card-title listing-title">
+Diagrama de Ishikawa em R: das causas possíveis ao teste com dados
+</h5>
+<div class="card-subtitle listing-subtitle">
+Aplicação em R
 </div>
-<div class="metadata">
-<a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">
+<div class="card-attribution card-text-small end">
 <div class="listing-date">
-20 January 2024
-</div>
-<div class="listing-author">
-Wellington Santos Souza
-</div>
-<div class="listing-reading-time">9 min</div>
-</a>
+20 jan 2024
 </div>
 </div>
 </div>
-<div class="listing-no-matching d-none">No matching items</div>
+</div></a>
+</div>
+</div>
+<div class="listing-no-matching d-none">Nenhum item correspondente</div>
 <nav id="posts-pagination" class="listing-pagination" aria-label="Page Navigation">
   <ul class="pagination"></ul>
 </nav>
@@ -1007,7 +783,7 @@ Wellington Santos Souza
 
 
 
-<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> De volta ao topo</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
@@ -1018,7 +794,7 @@ Wellington Santos Souza
       toggle.setAttribute("aria-checked", "false");
       toggle.classList.add('top-right');
       toggle.classList.add('quarto-color-scheme-toggle');
-      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.setAttribute("aria-label", "Alternar modo escuro");
       toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
@@ -1051,7 +827,7 @@ Wellington Santos Souza
       const container = window.document.createElement(hasBanner ? "div" : "header");
       if (hasBanner) {
         container.setAttribute("role", "region");
-        container.setAttribute("aria-label", "Toggle dark mode");
+        container.setAttribute("aria-label", "Alternar modo escuro");
       }
       container.classList.add('quarto-color-scheme-toggle-container');
       container.appendChild(toggle);
@@ -1081,12 +857,12 @@ Wellington Santos Souza
       // flash "checked"
       button.classList.add('code-copy-button-checked');
       var currentTitle = button.getAttribute("title");
-      button.setAttribute("title", "Copied!");
+      button.setAttribute("title", "Copiada");
       let tooltip;
       if (window.bootstrap) {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
-        button.setAttribute("data-bs-title", "Copied!");
+        button.setAttribute("data-bs-title", "Copiada");
         tooltip = new bootstrap.Tooltip(button, 
           { trigger: "manual", 
             customClass: "code-copy-button-tooltip",
@@ -1530,7 +1306,7 @@ Wellington Santos Souza
   });
   </script>
   <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  window.quartoScrollableRegionsLabels = {"code":"Código deslocável","output":"Saída deslocável"};
   </script>
 </div> <!-- /content -->
 <footer class="footer">

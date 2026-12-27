@@ -1,9 +1,8 @@
 ---
-title: 'Estudos e Projetos Acadêmicos'
-subtitle: "Nessa página você pode acompanhar meus trabalhos acadêmicos na área de sociologia, bem como anotações sobre cursos que venho fazendo, demais informações sobre minha trajetória profissional e acadêmica como estudante de Sociologia na UFMG."
-description: "Estudos"
+title: "Estudos e projetos acadêmicos"
+subtitle: "Meus trabalhos acadêmicos na área de Sociologia, anotações de cursos e informações sobre a minha trajetória como estudante na UFMG"
+lang: pt
 comments: false
-margin-header: "[Welli45](https://github.com/welli45) © 2026 by [Wellington S.](https://github.com/welli45)"
 toc: false
 listing:
   - id: posts
@@ -12,14 +11,15 @@ listing:
       - "date desc"
       - "title asc"
     categories: true
-    sort-ui: [date, author]
-    filter-ui: [title, date, author]
+    sort-ui: [title, date]
+    filter-ui: [title, description, categories]
     feed: true
-    type: default
-    page-size: 7
-    image-align: left
-    date-format: "DD MMMM YYYY"
-    fields: [title, subtitle, author, description, date, image, reading-time]
+    type: grid
+    grid-columns: 2
+    image-height: 210px
+    page-size: 10
+    date-format: "D MMM YYYY"
+    fields: [image, title, subtitle, date]
 format:
   html:
     page-layout: full
@@ -31,20 +31,5 @@ twitter-card:
   description: "Aqui você pode encontrar meus Projetos e Aprendizados."
 ---
 
-***
-![](trajetoria.webp){fig-alt="R" width=50%}
-
-# Publicações
----
-
-<!-- ### Featured Posts
-:::{#featured}
-:::
-
-<br></br>
---- -->
-<br></br>
-
-<!-- ### All Posts -->
-:::{#posts}
+::: {#posts}
 :::
