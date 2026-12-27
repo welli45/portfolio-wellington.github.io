@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -10,10 +10,16 @@
 
 <title>Projetos desenvolvidos na liguagem de programação e estatística R – Portfólio de Dados</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -36,18 +42,19 @@ ul.task-list li input[type="checkbox"] {
 <script src="../site_libs/quarto-listing/quarto-listing.js"></script>
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-2fef5ea3f8957b3e4ecc936fc74692ca.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-ec9ddefecceeefe6da83be89ceaf2294.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../site_libs/bootstrap/bootstrap-dark-0a70d40e2c5d2e4a34c541c75f7a4a78.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../site_libs/bootstrap/bootstrap-ec9ddefecceeefe6da83be89ceaf2294.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-54f0460e2b40d58fcbe399ddce1bb311.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-606ebfbb56fab5ae398e77ff284f6ddd.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-54f0460e2b40d58fcbe399ddce1bb311.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -98,17 +105,11 @@ ul.task-list li input[type="checkbox"] {
       window['quarto-listing-loaded']();
     }
   });
-
-  window.addEventListener('hashchange',() => {
-    if (window['quarto-listing-loaded']) {
-      window['quarto-listing-loaded']();
-    }
-  })
   </script>
 <style>html{ scroll-behavior: smooth; }</style>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -121,7 +122,7 @@ const typesetMath = (el) => {
     var macros = [];
     for (var i = 0; i < mathElements.length; i++) {
       var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN") {
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
         window.katex.render(texText.data, mathElements[i], {
           displayMode: mathElements[i].classList.contains('display'),
           throwOnError: false,
@@ -143,15 +144,17 @@ window.Quarto = {
 <meta property="og:image" content="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/r.jpg">
 <meta property="og:site_name" content="Portfólio de Dados">
 <meta property="og:image:alt" content="R">
+<meta property="og:image:height" content="514">
+<meta property="og:image:width" content="1024">
 <meta name="twitter:title" content="Portfólio // Wellington S. Souza">
 <meta name="twitter:description" content="Aqui você pode encontrar meus Projetos e Aprendizados.">
-<meta name="twitter:image" content="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/cover.png">
+<meta name="twitter:image" content="https://welli45.github.io/portfolio-wellington.github.io/cover.png">
 <meta name="twitter:creator" content="@welli45">
 <meta name="twitter:site" content="@welli45">
 <meta name="twitter:card" content="summary_large_image">
 </head>
 
-<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -174,6 +177,7 @@ window.Quarto = {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -203,13 +207,19 @@ window.Quarto = {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -303,6 +313,7 @@ window.Quarto = {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -317,15 +328,14 @@ window.Quarto = {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Portfólio de Dados</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -384,8 +394,9 @@ window.Quarto = {
             <div class="quarto-navbar-tools tools-wide">
     <a href="https://welli45.github.io/portfolio-wellington.github.io/" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-code-slash"></i></a>
     <a href="../projetos-PBI/index.xml" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-rss"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -396,9 +407,9 @@ window.Quarto = {
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar"><div class="quarto-margin-header"><div class="margin-header-item">
 <p><a href="https://github.com/welli45">Welli45</a> © 2026 by <a href="https://github.com/welli45">Wellington S.</a></p>
 </div></div>
-    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(9)</span></div><div class="category" data-category="YW1vc3RyYXM=">amostras <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW4lQzMlQTFsaXNlJTIwZGUlMjBkYWRvcw==">análise de dados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYQ==">Análise de Variância <span class="quarto-category-count">(2)</span></div><div class="category" data-category="QU5PVkE=">ANOVA <span class="quarto-category-count">(2)</span></div><div class="category" data-category="QVJT">ARS <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2klQzMlQUFuY2lhJTIwZGUlMjBkYWRvcw==">ciência de dados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGFkb3M=">dados <span class="quarto-category-count">(2)</span></div><div class="category" data-category="RGF0YVNlbmFkbw==">DataSenado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXN0YXQlQzMlQURzdGljYQ==">estatística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RXN0YXQlQzMlQURzdGljYQ==">Estatística <span class="quarto-category-count">(2)</span></div><div class="category" data-category="aG9tb2dlbmVpZGFkZQ==">homogeneidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="SUJHRQ==">IBGE <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aWJnZQ==">ibge <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aWdyYXBo">igraph <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TWF0ZW0lQzMlQTF0aWNh">Matemática <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWF0cml6ZXM=">matrizes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bSVDMyVBOXRvZG9zLW11bHRpdmFyaWRhZG9z">métodos-multivaridados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bm9ybWFsaWRhZGU=">normalidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cC12YWx1ZQ==">p-value <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UE5BRGM=">PNADc <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJvdW5p">prouni <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Ug==">R <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cg==">r <span class="quarto-category-count">(6)</span></div><div class="category" data-category="UmVkZXMlMjBTb2NpYWlz">Redes Sociais <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FuZA==">sand <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U2VuYWRv">Senado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2lkcmE=">sidra <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dC10ZXN0">t-test <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUlMjBkZSUyMGhpcCVDMyVCM3Rlc2Vz">teste de hipóteses <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdA==">teste-t <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdC1hbW9zdHJhcy1pbmRlcGVuZGVudGVz">teste-t-amostras-independentes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdC1hbW9zdHJhcy1wYXJlYWRhcw==">teste-t-amostras-pareadas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="d2ViYXNjcmFwaW5n">webascraping <span class="quarto-category-count">(1)</span></div></div></div>
+    <h5 class="quarto-listing-category-title">Categories</h5><div class="quarto-listing-category category-default"><div class="category" data-category="">All <span class="quarto-category-count">(12)</span></div><div class="category" data-category="YW1vc3RyYWdlbSUyMGNvbXBsZXhh">amostragem complexa <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW1vc3RyYXM=">amostras <span class="quarto-category-count">(1)</span></div><div class="category" data-category="YW4lQzMlQTFsaXNlJTIwZGUlMjBkYWRvcw==">análise de dados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYQ==">Análise de Variância <span class="quarto-category-count">(2)</span></div><div class="category" data-category="QU5PVkE=">ANOVA <span class="quarto-category-count">(2)</span></div><div class="category" data-category="QVBJ">API <span class="quarto-category-count">(1)</span></div><div class="category" data-category="QVJT">ARS <span class="quarto-category-count">(1)</span></div><div class="category" data-category="Y2klQzMlQUFuY2lhJTIwZGUlMjBkYWRvcw==">ciência de dados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZGFkb3M=">dados <span class="quarto-category-count">(2)</span></div><div class="category" data-category="RGF0YVNlbmFkbw==">DataSenado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="ZXN0YXQlQzMlQURzdGljYQ==">estatística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="RXN0YXQlQzMlQURzdGljYQ==">Estatística <span class="quarto-category-count">(2)</span></div><div class="category" data-category="RVRM">ETL <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aG9tb2dlbmVpZGFkZQ==">homogeneidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="SUJHRQ==">IBGE <span class="quarto-category-count">(3)</span></div><div class="category" data-category="aWJnZQ==">ibge <span class="quarto-category-count">(1)</span></div><div class="category" data-category="aWdyYXBo">igraph <span class="quarto-category-count">(1)</span></div><div class="category" data-category="TWF0ZW0lQzMlQTF0aWNh">Matemática <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWF0cml6ZXM=">matrizes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bWVyY2FkbyUyMGRlJTIwdHJhYmFsaG8=">mercado de trabalho <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bSVDMyVBOXRvZG9zLW11bHRpdmFyaWRhZG9z">métodos-multivaridados <span class="quarto-category-count">(1)</span></div><div class="category" data-category="bm9ybWFsaWRhZGU=">normalidade <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cC12YWx1ZQ==">p-value <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UE5BRGM=">PNADc <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UE5T">PNS <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cG9sJUMzJUFEdGljYXMlMjBwJUMzJUJBYmxpY2Fz">políticas públicas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UG93ZXIlMjBCSQ==">Power BI <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cHJvdW5p">prouni <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cg==">r <span class="quarto-category-count">(9)</span></div><div class="category" data-category="Ug==">R <span class="quarto-category-count">(1)</span></div><div class="category" data-category="UmVkZXMlMjBTb2NpYWlz">Redes Sociais <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVncmVzcyVDMyVBM28lMjBsb2clQzMlQURzdGljYQ==">regressão logística <span class="quarto-category-count">(1)</span></div><div class="category" data-category="cmVsaWdpJUMzJUEzbw==">religião <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FuZA==">sand <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2FuZWFtZW50bw==">saneamento <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2ElQzMlQkFkZQ==">saúde <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U2VuYWRv">Senado <span class="quarto-category-count">(1)</span></div><div class="category" data-category="U0lEUkE=">SIDRA <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c2lkcmE=">sidra <span class="quarto-category-count">(1)</span></div><div class="category" data-category="c3VydmV5">survey <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dC10ZXN0">t-test <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUlMjBkZSUyMGhpcCVDMyVCM3Rlc2Vz">teste de hipóteses <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdA==">teste-t <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdC1hbW9zdHJhcy1pbmRlcGVuZGVudGVz">teste-t-amostras-independentes <span class="quarto-category-count">(1)</span></div><div class="category" data-category="dGVzdGUtdC1hbW9zdHJhcy1wYXJlYWRhcw==">teste-t-amostras-pareadas <span class="quarto-category-count">(1)</span></div><div class="category" data-category="d2ViYXNjcmFwaW5n">webascraping <span class="quarto-category-count">(1)</span></div><div class="category" data-category="V1ZT">WVS <span class="quarto-category-count">(1)</span></div></div></div>
 <!-- main -->
-<main class="content column-page-left" id="quarto-document-content">
+<main class="content column-page-left" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -459,25 +470,120 @@ window.Quarto = {
     </div>
 </div>
 <div class="list quarto-listing-default">
-<div class="quarto-post image-left" data-index="0" data-categories="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYSUyQ0FOT1ZB" data-listing-date-sort="1735354800000" data-listing-file-modified-sort="1755639140110" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="830">
-<div class="thumbnail"><a href="../projetos-R/posts/anova.html" class="no-external">
+<div class="quarto-post image-left" data-index="0" data-categories="ciUyQ3JlZ3Jlc3MlQzMlQTNvJTIwbG9nJUMzJUFEc3RpY2ElMkNzdXJ2ZXklMkNyZWxpZ2klQzMlQTNvJTJDbWVyY2FkbyUyMGRlJTIwdHJhYmFsaG8lMkNXVlM=" data-listing-date-sort="1798340400000" data-listing-file-modified-sort="1798409619775" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="8" data-listing-word-count-sort="1598">
+<div class="thumbnail"><a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">
 
-<p class="card-img-top"><img src="images\09-anova\anova.png"  class="thumbnail-image card-img"/></p>
+<p class="card-img-top"><img loading='lazy' src="posts/projeto-religiao-trabalho_files/figure-html/unnamed-chunk-5-1.png" alt="Gráfico das razões de chances de ter trabalho, com intervalos de 95%. Pessoas de 25 a 54 anos e com mais escolaridade têm mais chance; mulheres e pessoas de 65 anos ou mais têm menos."  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/anova.html" class="no-external">ANOVA</a>
+<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">Ir ao culto aumenta a chance de trabalhar? Um teste com regressão logística em R</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/anova.html" class="no-external">Aplicação em R</a>
+<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">Religião e mercado de trabalho no Brasil com dados do World Values Survey</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/anova.html" class="no-external">
-<p>Esse documento foi desenvolvido para organizar meus estudos em Análise de Variância - ANOVA.</p>
-</a></div>
+<div class="listing-description">
+<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">
+<p>Frequência a cultos, idade, sexo e escolaridade: o que está associado a ter trabalho no Brasil, com amostra ponderada e regressão logística</p>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/anova.html" class="no-external">
+<a href="../projetos-R/posts/projeto-religiao-trabalho.html" class="no-external-icon">
+<div class="listing-date">
+27 December 2026
+</div>
+<div class="listing-author">
+Wellington Santos Souza
+</div>
+<div class="listing-reading-time">8 min</div>
+</a>
+</div>
+</div>
+<div class="quarto-post image-left" data-index="1" data-categories="SUJHRSUyQ3IlMkNQTlMlMkNzYSVDMyVCQWRlJTJDYW1vc3RyYWdlbSUyMGNvbXBsZXhhJTJDUG93ZXIlMjBCSQ==" data-listing-date-sort="1798340400000" data-listing-file-modified-sort="1798409386068" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="9" data-listing-word-count-sort="1751">
+<div class="thumbnail"><a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">
+
+<p class="card-img-top"><img loading='lazy' src="posts/projeto-PNS_files/figure-html/unnamed-chunk-10-1.png" alt="Gráfico de barras da prevalência de obesidade por faixa de idade em 2013 e 2019. O maior valor é o da faixa de 45 a 59 anos em 2019, com 36,1%."  class="thumbnail-image card-img"/></p>
+
+</a></div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">Obesidade no Brasil passou de 20,8% para 25,9% dos adultos: analisando a PNS em R</a>
+</h3>
+<div class="listing-subtitle">
+<a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">Análise de amostra complexa com PNSIBGE e survey</a>
+</div>
+<div class="listing-description">
+<a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">
+<p>Como calcular a prevalência de obesidade e de excesso de peso com os microdados da Pesquisa Nacional de Saúde de 2013 e 2019, respeitando o plano amostral</p>
+</a>
+</div>
+</div>
+<div class="metadata">
+<a href="../projetos-R/posts/projeto-PNS.html" class="no-external-icon">
+<div class="listing-date">
+27 December 2026
+</div>
+<div class="listing-author">
+Wellington Santos Souza
+</div>
+<div class="listing-reading-time">9 min</div>
+</a>
+</div>
+</div>
+<div class="quarto-post image-left" data-index="2" data-categories="SUJHRSUyQ1NJRFJBJTJDciUyQ0FQSSUyQ0VUTCUyQ3NhbmVhbWVudG8lMkNwb2wlQzMlQUR0aWNhcyUyMHAlQzMlQkFibGljYXM=" data-listing-date-sort="1798340400000" data-listing-file-modified-sort="1798409571483" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1141">
+<div class="thumbnail"><a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">
+
+<p class="card-img-top"><img loading='lazy' src="posts/projeto-agua-tratada_files/figure-html/unnamed-chunk-4-1.png" alt="Gráfico de linhas do percentual de municípios com tratamento de água por região em 2000, 2008 e 2017. O Norte sobe de 43,7% para 78% e recua para 77,1%; as demais regiões terminam acima de 90%."  class="thumbnail-image card-img"/></p>
+
+</a></div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">Água tratada chegou a 94% dos municípios, mas recuou no Norte e no Nordeste</a>
+</h3>
+<div class="listing-subtitle">
+<a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">Coleta automatizada de dados do IBGE e análise regional em R</a>
+</div>
+<div class="listing-description">
+<a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">
+<p>Como o tratamento da água evoluiu nos municípios brasileiros entre 2000, 2008 e 2017, com dados coletados direto da API do IBGE</p>
+</a>
+</div>
+</div>
+<div class="metadata">
+<a href="../projetos-R/posts/projeto-agua-tratada.html" class="no-external-icon">
+<div class="listing-date">
+27 December 2026
+</div>
+<div class="listing-author">
+Wellington Santos Souza
+</div>
+<div class="listing-reading-time">6 min</div>
+</a>
+</div>
+</div>
+<div class="quarto-post image-left" data-index="3" data-categories="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYSUyQ0FOT1ZB" data-listing-date-sort="1735354800000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="830">
+<div class="thumbnail"><a href="../projetos-R/posts/anova.html" class="no-external-icon">
+
+<p class="card-img-top"><img loading='lazy' src="images\09-anova\anova.png"  class="thumbnail-image card-img"/></p>
+
+</a></div>
+<div class="body">
+<h3 class="no-anchor listing-title">
+<a href="../projetos-R/posts/anova.html" class="no-external-icon">ANOVA</a>
+</h3>
+<div class="listing-subtitle">
+<a href="../projetos-R/posts/anova.html" class="no-external-icon">Aplicação em R</a>
+</div>
+<div class="listing-description">
+<a href="../projetos-R/posts/anova.html" class="no-external-icon">
+<p>Esse documento foi desenvolvido para organizar meus estudos em Análise de Variância - ANOVA.</p>
+</a>
+</div>
+</div>
+<div class="metadata">
+<a href="../projetos-R/posts/anova.html" class="no-external-icon">
 <div class="listing-date">
 28 December 2024
 </div>
@@ -488,25 +594,27 @@ Wellington Santos Souza
 </a>
 </div>
 </div>
-<div class="quarto-post image-left" data-index="1" data-categories="TWF0ZW0lQzMlQTF0aWNhJTJDUiUyQ21hdHJpemVzJTJDbSVDMyVBOXRvZG9zLW11bHRpdmFyaWRhZG9z" data-listing-date-sort="1722654000000" data-listing-file-modified-sort="1755634095666" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2265">
-<div class="thumbnail"><a href="../projetos-R/posts/algebra-matricial.html" class="no-external">
+<div class="quarto-post image-left" data-index="4" data-categories="TWF0ZW0lQzMlQTF0aWNhJTJDUiUyQ21hdHJpemVzJTJDbSVDMyVBOXRvZG9zLW11bHRpdmFyaWRhZG9z" data-listing-date-sort="1722654000000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="12" data-listing-word-count-sort="2265">
+<div class="thumbnail"><a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">
 
-<p class="card-img-top"><img src="images\06.matriz\OIP.jpg" alt="Matriz"  class="thumbnail-image card-img"/></p>
+<p class="card-img-top"><img loading='lazy' src="images\06.matriz\OIP.jpg" alt="Matriz"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/algebra-matricial.html" class="no-external">Introdução Álgebra Matricial</a>
+<a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">Introdução Álgebra Matricial</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/algebra-matricial.html" class="no-external">Aplicação em R</a>
+<a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">Aplicação em R</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/algebra-matricial.html" class="no-external">
+<div class="listing-description">
+<a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">
 <p>Esse documento foi desenvolvido para organizar meus estudos em álgebra matricial aplicada em R. Aqui você encontrará conceitos, definições, propriedades e aplicações de matrizes e vetores em R.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/algebra-matricial.html" class="no-external">
+<a href="../projetos-R/posts/algebra-matricial.html" class="no-external-icon">
 <div class="listing-date">
 03 August 2024
 </div>
@@ -517,25 +625,27 @@ Wellington Santos Souza
 </a>
 </div>
 </div>
-<div class="quarto-post image-left" data-index="2" data-categories="dC10ZXN0JTJDciUyQ2Ftb3N0cmFzJTJDcC12YWx1ZSUyQ25vcm1hbGlkYWRlJTJDaG9tb2dlbmVpZGFkZSUyQ3Rlc3RlLXQlMkNlc3RhdCVDMyVBRHN0aWNhJTJDY2klQzMlQUFuY2lhJTIwZGUlMjBkYWRvcyUyQ2FuJUMzJUExbGlzZSUyMGRlJTIwZGFkb3MlMkN0ZXN0ZSUyMGRlJTIwaGlwJUMzJUIzdGVzZXMlMkN0ZXN0ZS10LWFtb3N0cmFzLWluZGVwZW5kZW50ZXMlMkN0ZXN0ZS10LWFtb3N0cmFzLXBhcmVhZGFz" data-listing-date-sort="1716606000000" data-listing-file-modified-sort="1755634095666" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2597">
-<div class="thumbnail"><a href="../projetos-R/posts/Script-Teste-T.html" class="no-external">
+<div class="quarto-post image-left" data-index="5" data-categories="dC10ZXN0JTJDciUyQ2Ftb3N0cmFzJTJDcC12YWx1ZSUyQ25vcm1hbGlkYWRlJTJDaG9tb2dlbmVpZGFkZSUyQ3Rlc3RlLXQlMkNlc3RhdCVDMyVBRHN0aWNhJTJDY2klQzMlQUFuY2lhJTIwZGUlMjBkYWRvcyUyQ2FuJUMzJUExbGlzZSUyMGRlJTIwZGFkb3MlMkN0ZXN0ZSUyMGRlJTIwaGlwJUMzJUIzdGVzZXMlMkN0ZXN0ZS10LWFtb3N0cmFzLWluZGVwZW5kZW50ZXMlMkN0ZXN0ZS10LWFtb3N0cmFzLXBhcmVhZGFz" data-listing-date-sort="1716606000000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="13" data-listing-word-count-sort="2597">
+<div class="thumbnail"><a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">
 
-<p class="card-img-top"><img src="images\05.test-t\OIP.jpg" alt="Curva-Normal"  class="thumbnail-image card-img"/></p>
+<p class="card-img-top"><img loading='lazy' src="images\05.test-t\OIP.jpg" alt="Curva-Normal"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external">Teste T para amostras independentes e amostras pareadas</a>
+<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">Teste T para amostras independentes e amostras pareadas</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external">Aplicação em R</a>
+<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">Aplicação em R</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/Script-Teste-T.html" class="no-external">
+<div class="listing-description">
+<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">
 <p>O tutorial inclui exemplos de como realizar o teste T para amostras independentes e pareadas e verificar pressupostos com comandos específicos no R, além de apresentar gráficos e tabelas para auxiliar na interpretação dos dados.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external">
+<a href="../projetos-R/posts/Script-Teste-T.html" class="no-external-icon">
 <div class="listing-date">
 25 May 2024
 </div>
@@ -546,25 +656,27 @@ Wellington Santos Souza
 </a>
 </div>
 </div>
-<div class="quarto-post image-left" data-index="3" data-categories="cHJvdW5pJTJDciUyQ2RhZG9zJTJDRXN0YXQlQzMlQURzdGljYQ==" data-listing-date-sort="1715223600000" data-listing-file-modified-sort="1755637554968" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1106">
-<div class="thumbnail"><a href="../projetos-R/posts/analise-PROUNI.html" class="no-external">
+<div class="quarto-post image-left" data-index="6" data-categories="cHJvdW5pJTJDciUyQ2RhZG9zJTJDRXN0YXQlQzMlQURzdGljYQ==" data-listing-date-sort="1715223600000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="6" data-listing-word-count-sort="1106">
+<div class="thumbnail"><a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">
 
-<p class="card-img-top"><img src="images\04.prouni\logo_prouni.svg" alt="ProUni"  class="thumbnail-image card-img"/></p>
+<p class="card-img-top"><img loading='lazy' src="images\04.prouni\logo_prouni.svg" alt="ProUni"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external">Análise de dados do Programa Universidade para Todos (ProUni)</a>
+<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">Análise de dados do Programa Universidade para Todos (ProUni)</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external">Análise dos dados com o R - EM CONSTRUÇÃO…</a>
+<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">Análise dos dados com o R - EM CONSTRUÇÃO…</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/analise-PROUNI.html" class="no-external">
+<div class="listing-description">
+<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">
 <p>O relatório traz algumas análises dos dados disponíveis no portal Dados Abertos</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external">
+<a href="../projetos-R/posts/analise-PROUNI.html" class="no-external-icon">
 <div class="listing-date">
 09 May 2024
 </div>
@@ -575,25 +687,27 @@ Wellington Santos Souza
 </a>
 </div>
 </div>
-<div class="quarto-post image-left" data-index="4" data-categories="U2VuYWRvJTJDciUyQ0RhdGFTZW5hZG8lMkNFc3RhdCVDMyVBRHN0aWNh" data-listing-date-sort="1714705200000" data-listing-file-modified-sort="1755634095670" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="16" data-listing-word-count-sort="3009">
-<div class="thumbnail"><a href="../projetos-R/posts/analise-DataSenado.html" class="no-external">
+<div class="quarto-post image-left" data-index="7" data-categories="U2VuYWRvJTJDciUyQ0RhdGFTZW5hZG8lMkNFc3RhdCVDMyVBRHN0aWNh" data-listing-date-sort="1714705200000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="16" data-listing-word-count-sort="3009">
+<div class="thumbnail"><a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">
 
-<p class="card-img-top"><img src="images\03.dataSenado\Logo_Senado_Federal_Brasil.png" alt="DataSenado"  class="thumbnail-image card-img"/></p>
+<p class="card-img-top"><img loading='lazy' data-src="images\03.dataSenado\Logo_Senado_Federal_Brasil.png" alt="DataSenado"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external">Análise de dados da pesquisa DataSenado</a>
+<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">Análise de dados da pesquisa DataSenado</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external">Análise dos dados com o R - EM CONSTRUÇÃO…</a>
+<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">Análise dos dados com o R - EM CONSTRUÇÃO…</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/analise-DataSenado.html" class="no-external">
+<div class="listing-description">
+<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">
 <p>Estimativas pontuais considerando o delineamento amostral</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external">
+<a href="../projetos-R/posts/analise-DataSenado.html" class="no-external-icon">
 <div class="listing-date">
 03 May 2024
 </div>
@@ -604,25 +718,27 @@ Wellington Santos Souza
 </a>
 </div>
 </div>
-<div class="quarto-post image-left" data-index="5" data-categories="SUJHRSUyQ3IlMkNQTkFEYyUyQ2RhZG9z" data-listing-date-sort="1713063600000" data-listing-file-modified-sort="1755642549927" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1370">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-PNADc.html" class="no-external">
+<div class="quarto-post image-left" data-index="8" data-categories="SUJHRSUyQ3IlMkNQTkFEYyUyQ2RhZG9z" data-listing-date-sort="1713063600000" data-listing-file-modified-sort="1798406942098" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="7" data-listing-word-count-sort="1370">
+<div class="thumbnail"><a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">
 
-<p class="card-img-top"><img src="images\07.pnadc\pnadc.webp" alt="pnadc"  class="thumbnail-image card-img"/></p>
+<p class="card-img-top"><img loading='lazy' data-src="images\07.pnadc\pnadc.webp" alt="pnadc"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external">Acessando dados da PNADC disponíveis no site do IBGE com o pacote PNADcIBGE</a>
+<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">Acessando dados da PNADC disponíveis no site do IBGE com o pacote PNADcIBGE</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external">Tutorial PNADcIBGE</a>
+<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">Tutorial PNADcIBGE</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/projeto-PNADc.html" class="no-external">
+<div class="listing-description">
+<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">
 <p>A PNAD Contínua nvestiga as características econômicas e sociais da população, principalmente aquelas relacionadas ao mercado de trabalho</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external">
+<a href="../projetos-R/posts/projeto-PNADc.html" class="no-external-icon">
 <div class="listing-date">
 14 April 2024
 </div>
@@ -633,25 +749,27 @@ Wellington Santos Souza
 </a>
 </div>
 </div>
-<div class="quarto-post image-left" data-index="6" data-categories="d2ViYXNjcmFwaW5nJTJDciUyQ3NpZHJhJTJDaWJnZQ==" data-listing-date-sort="1707620400000" data-listing-file-modified-sort="1755634095684" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="572">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-sidrar.html" class="no-external">
+<div class="quarto-post image-left" data-index="9" data-categories="d2ViYXNjcmFwaW5nJTJDciUyQ3NpZHJhJTJDaWJnZQ==" data-listing-date-sort="1707620400000" data-listing-file-modified-sort="1798406942099" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="3" data-listing-word-count-sort="572">
+<div class="thumbnail"><a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">
 
-<p class="card-img-top"><img src="images\01.sidrar\sidra.png" alt="SIDRAr"  class="thumbnail-image card-img"/></p>
+<p class="card-img-top"><img loading='lazy' data-src="images\01.sidrar\sidra.png" alt="SIDRAr"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external">Acessando dados disponíveis no SIDRA IBGE com o pacote sidrar</a>
+<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">Acessando dados disponíveis no SIDRA IBGE com o pacote sidrar</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external">Interface R para a API do SIDRA</a>
+<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">Interface R para a API do SIDRA</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/projeto-sidrar.html" class="no-external">
+<div class="listing-description">
+<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">
 <p>O pacote R sidrar busca fornecer acesso direto aos dados do SIDRA - Sistema IBGE de Recuperação Automática - dentro do ambiente R de forma fácil e flexível.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external">
+<a href="../projetos-R/posts/projeto-sidrar.html" class="no-external-icon">
 <div class="listing-date">
 11 February 2024
 </div>
@@ -662,25 +780,27 @@ Wellington Santos Souza
 </a>
 </div>
 </div>
-<div class="quarto-post image-left" data-index="7" data-categories="QVJTJTJDciUyQ1JlZGVzJTIwU29jaWFpcyUyQ2lncmFwaCUyQ3NhbmQ=" data-listing-date-sort="1707620400000" data-listing-file-modified-sort="1755639250539" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="988">
-<div class="thumbnail"><a href="../projetos-R/posts/projeto-ARS.html" class="no-external">
+<div class="quarto-post image-left" data-index="10" data-categories="QVJTJTJDciUyQ1JlZGVzJTIwU29jaWFpcyUyQ2lncmFwaCUyQ3NhbmQ=" data-listing-date-sort="1707620400000" data-listing-file-modified-sort="1798406942098" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="5" data-listing-word-count-sort="988">
+<div class="thumbnail"><a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">
 
-<p class="card-img-top"><img data-src="images\02.ars\Rplot.png" alt="Gráfico"  class="thumbnail-image card-img"/></p>
+<p class="card-img-top"><img loading='lazy' data-src="images\02.ars\Rplot.png" alt="Gráfico"  class="thumbnail-image card-img"/></p>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/projeto-ARS.html" class="no-external">Análise de Redes Usando R</a>
+<a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">Análise de Redes Usando R</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/projeto-ARS.html" class="no-external">Introdução à Análise de Redes Usando R</a>
+<a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">Introdução à Análise de Redes Usando R</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/projeto-ARS.html" class="no-external">
+<div class="listing-description">
+<a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">
 <p>Este tutorial é uma introdução à análise de redes usando R.</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/projeto-ARS.html" class="no-external">
+<a href="../projetos-R/posts/projeto-ARS.html" class="no-external-icon">
 <div class="listing-date">
 11 February 2024
 </div>
@@ -691,25 +811,27 @@ Wellington Santos Souza
 </a>
 </div>
 </div>
-<div class="quarto-post image-left" data-index="8" data-categories="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYSUyQ0FOT1ZB" data-listing-date-sort="1705719600000" data-listing-file-modified-sort="1755646172456" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="52">
-<div class="thumbnail"><a href="../projetos-R/posts/causa-efeito.html" class="no-external">
+<div class="quarto-post image-left" data-index="11" data-categories="QW4lQzMlQTFsaXNlJTIwZGUlMjBWYXJpJUMzJUEybmNpYSUyQ0FOT1ZB" data-listing-date-sort="1705719600000" data-listing-file-modified-sort="1798406942092" data-listing-date-modified-sort="NaN" data-listing-reading-time-sort="1" data-listing-word-count-sort="52">
+<div class="thumbnail"><a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon" aria-hidden="true" tabindex="-1">
 
 <div class="listing-item-img-placeholder card-img-top" >&nbsp;</div>
 
 </a></div>
 <div class="body">
 <h3 class="no-anchor listing-title">
-<a href="../projetos-R/posts/causa-efeito.html" class="no-external">Diagram de Ishikawa</a>
+<a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">Diagram de Ishikawa</a>
 </h3>
 <div class="listing-subtitle">
-<a href="../projetos-R/posts/causa-efeito.html" class="no-external">Aplicação em R</a>
+<a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">Aplicação em R</a>
 </div>
-<div class="delink listing-description"><a href="../projetos-R/posts/causa-efeito.html" class="no-external">
+<div class="listing-description">
+<a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">
 <p>Como criar um diagrama de Ishikawa/espinha de peixe/causa e efeito usando o R?</p>
-</a></div>
+</a>
+</div>
 </div>
 <div class="metadata">
-<a href="../projetos-R/posts/causa-efeito.html" class="no-external">
+<a href="../projetos-R/posts/causa-efeito.html" class="no-external-icon">
 <div class="listing-date">
 20 January 2024
 </div>
@@ -735,15 +857,50 @@ Wellington Santos Souza
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -795,13 +952,14 @@ Wellington Santos Souza
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
@@ -821,7 +979,8 @@ Wellington Santos Souza
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -830,8 +989,69 @@ Wellington Santos Souza
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -845,6 +1065,7 @@ Wellington Santos Souza
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -1007,44 +1228,54 @@ Wellington Santos Souza
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -1142,6 +1373,9 @@ Wellington Santos Souza
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 <footer class="footer">

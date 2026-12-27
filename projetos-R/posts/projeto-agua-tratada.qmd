@@ -1,0 +1,161 @@
+---
+title: "Água tratada chegou a 94% dos municípios, mas recuou no Norte e no Nordeste"
+subtitle: "Coleta automatizada de dados do IBGE e análise regional em R"
+description: "Como o tratamento da água evoluiu nos municípios brasileiros entre 2000, 2008 e 2017, com dados coletados direto da API do IBGE"
+author: "Wellington Santos Souza"
+date: "2026-12-27"
+format:
+  html:
+    code-fold: false
+execute:
+  freeze: true
+  message: false
+  warning: false
+categories: [IBGE, SIDRA, r, API, ETL, saneamento, políticas públicas]
+---
+
+# O problema
+
+Em quantos municípios brasileiros a água distribuída passa por tratamento? E o avanço foi igual em todas as regiões?
+
+Desenvolvi a primeira versão deste projeto em junho de 2025, no contexto da **Chamada Pública Especializada Pipa nº 32/2025**, do Ipea. O código original está [neste repositório](https://github.com/welli45/Chamada_P-blica_Especializada_Pipa_-_32-2025). Aqui, refaço a análise e reviso o cálculo por região.
+
+**Principais resultados**
+
+-   A parcela de municípios com tratamento de água subiu de **80,3%** em 2000 para **94,0%** em 2017.
+-   Quase todo o avanço ocorreu até 2008. Entre 2008 e 2017, houve **leve recuo** no Norte e no Nordeste.
+-   Em 2017, o Sul chegava a 99,4% dos municípios, e o Norte, a 77,1%.
+-   Os menores percentuais eram os do **Amazonas** (43,5%) e do **Pará** (56,2%).
+
+# Coletando os dados
+
+Os números vêm da tabela 1364 do **SIDRA**, o banco de tabelas do IBGE. Em vez de baixar uma planilha à mão, consulto a API: basta rodar o código de novo para refazer a coleta.
+
+```{r}
+library(tidyverse)
+library(jsonlite)
+
+endereco <- paste0(
+  "https://apisidra.ibge.gov.br/values/t/1364",  # tabela
+  "/n1/all/n2/all/n3/all",                       # Brasil, regiões e estados
+  "/v/2598",                                     # número de municípios
+  "/p/2000,2008,2017",                           # anos
+  "/c11974/2113,2115"                            # total e com tratamento
+)
+
+bruto <- fromJSON(endereco)
+```
+
+# Organizando a base
+
+A API devolve os nomes das colunas na primeira linha e os números como texto. Corrijo isso e calculo o percentual.
+
+```{r}
+agua <- bruto |>
+  slice(-1) |>
+  transmute(
+    nivel = NN,
+    local = D1N,
+    ano = as.integer(D3N),
+    medida = if_else(D4C == "2113", "total", "com_tratamento"),
+    valor = as.numeric(V)
+  ) |>
+  pivot_wider(names_from = medida, values_from = valor) |>
+  mutate(percentual = 100 * com_tratamento / total)
+
+stopifnot(nrow(agua) == 33 * 3, !anyNA(agua))  # 33 locais em 3 anos
+```
+
+A última linha é uma checagem: se faltar algum estado ou valor, o código para.
+
+# O Brasil avançou
+
+```{r}
+agua |>
+  filter(local == "Brasil") |>
+  select(ano, total, com_tratamento, percentual) |>
+  mutate(ano = as.character(ano),
+         across(c(total, com_tratamento), \(x) format(x, big.mark = ".", decimal.mark = ","))) |>
+  knitr::kable(digits = 1, align = "lrrr", format.args = list(decimal.mark = ","),
+               col.names = c("Ano", "Municípios", "Com tratamento", "%"))
+```
+
+Entre 2000 e 2017, mais de 800 municípios passaram a ter água tratada. Ainda assim, 333 seguiam sem tratamento em 2017.
+
+# As regiões não avançaram juntas
+
+```{r}
+#| fig-alt: "Gráfico de linhas do percentual de municípios com tratamento de água por região em 2000, 2008 e 2017. O Norte sobe de 43,7% para 78% e recua para 77,1%; as demais regiões terminam acima de 90%."
+#| fig-width: 8
+regioes <- agua |>
+  filter(nivel == "Grande Região") |>
+  mutate(destaque = local %in% c("Norte", "Nordeste"))
+
+# afasta os rótulos do Sul, do Sudeste e do Centro-Oeste, que ficam muito próximos
+rotulos <- regioes |>
+  filter(ano == 2017) |>
+  mutate(altura = percentual + case_match(local, "Sul" ~ 2.5, "Centro-Oeste" ~ -2.5, .default = 0),
+         texto = paste0(local, " ", format(round(percentual, 1), decimal.mark = ","), "%"))
+
+ggplot(regioes, aes(ano, percentual, group = local, colour = destaque)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  geom_text(data = rotulos, aes(y = altura, label = texto), hjust = 0, nudge_x = 0.4, size = 3.5) +
+  scale_colour_manual(values = c("TRUE" = "#C0504D", "FALSE" = "#7F8FA9"), guide = "none") +
+  scale_x_continuous(breaks = c(2000, 2008, 2017), limits = c(2000, 2022)) +
+  scale_y_continuous(limits = c(40, 103)) +
+  labs(title = "Norte e Nordeste recuaram entre 2008 e 2017",
+       subtitle = "% de municípios com tratamento de água",
+       x = NULL, y = NULL,
+       caption = "Fonte: IBGE, SIDRA, tabela 1364. Elaboração própria.") +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank())
+```
+
+O Norte deu o maior salto entre 2000 e 2008, mas parou por aí. No Nordeste, o percentual caiu de 91,0% para 90,0%. São diferenças pequenas, mas mostram que o avanço não é automático.
+
+::: callout-note
+## Por que não usar a média dos estados?
+
+Na primeira versão, calculei o percentual da região como a média simples dos estados. Assim, um estado com 15 municípios pesa tanto quanto outro com mais de 100. Aqui uso o total de municípios da região, que é o cálculo do próprio IBGE.
+:::
+
+# Onde estão os menores percentuais
+
+```{r}
+#| fig-alt: "Gráfico de barras dos estados com menos de 95% dos municípios com tratamento de água em 2017. O Amazonas tem o menor percentual, 43,5%."
+#| fig-width: 8
+agua |>
+  filter(nivel == "Unidade da Federação", ano == 2017, percentual < 95) |>
+  ggplot(aes(percentual, fct_reorder(local, percentual, .desc = TRUE))) +
+  geom_col(fill = "#1F4E79", width = 0.7) +
+  geom_text(aes(label = paste0(format(round(percentual, 1), decimal.mark = ","), "%")),
+            hjust = -0.15, size = 3.5) +
+  scale_x_continuous(limits = c(0, 105)) +
+  labs(title = "Sete estados tinham menos de 95% dos municípios com tratamento",
+       subtitle = "Todos no Norte e no Nordeste, 2017",
+       x = NULL, y = NULL,
+       caption = "Fonte: IBGE, SIDRA, tabela 1364. Elaboração própria.") +
+  theme_minimal() +
+  theme(axis.text.x = element_blank(), panel.grid = element_blank())
+```
+
+A tabela mostra quem mais perdeu entre 2008 e 2017, em pontos percentuais:
+
+```{r}
+agua |>
+  filter(nivel == "Unidade da Federação", ano >= 2008) |>
+  select(local, ano, percentual) |>
+  pivot_wider(names_from = ano, values_from = percentual) |>
+  mutate(variacao = `2017` - `2008`) |>
+  slice_min(variacao, n = 5) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","),
+               col.names = c("Estado", "2008 (%)", "2017 (%)", "Variação (p.p.)"))
+```
+
+# Limites
+
+-   O indicador conta **municípios**, não pessoas. Um município com tratamento pode ter muitos moradores fora da rede.
+-   A tabela mostra **se** há tratamento, não a qualidade da água nem a parcela tratada.
+-   Os dados mais recentes desta tabela são de 2017.
+-   Os números mostram onde houve recuo, mas não explicam o motivo.

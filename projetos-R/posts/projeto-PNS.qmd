@@ -1,0 +1,252 @@
+---
+title: "Obesidade no Brasil passou de 20,8% para 25,9% dos adultos: analisando a PNS em R"
+subtitle: "Análise de amostra complexa com PNSIBGE e survey"
+description: "Como calcular a prevalência de obesidade e de excesso de peso com os microdados da Pesquisa Nacional de Saúde de 2013 e 2019, respeitando o plano amostral"
+author: "Wellington Santos Souza"
+date: "2026-12-27"
+format:
+  html:
+    code-fold: false
+execute:
+  freeze: true # evita baixar os microdados de novo a cada renderização do site
+  message: false
+  warning: false
+categories: [IBGE, r, PNS, saúde, amostragem complexa, Power BI]
+---
+
+# O problema
+
+Qual é a proporção de adultos com obesidade no Brasil, e como ela mudou entre 2013 e 2019? A **Pesquisa Nacional de Saúde (PNS)**, do IBGE, permite responder porque mediu o peso e a altura dos entrevistados, em vez de apenas perguntar.
+
+Há um cuidado essencial: a PNS é uma pesquisa por **amostra complexa**. Os domicílios são sorteados em etapas, com estratos, conglomerados e pesos diferentes. Uma média simples ignora esse desenho e distorce tanto a estimativa quanto a margem de erro.
+
+**Principais resultados**
+
+-   A obesidade passou de **20,8%** dos adultos em 2013 para **25,9%** em 2019.
+-   O excesso de peso passou de **56,9%** para **60,3%**.
+-   Em 2019, a obesidade era maior entre as mulheres (29,5%) do que entre os homens (21,8%).
+-   O aumento mais claro foi na faixa de 45 a 59 anos: de 26,6% para 36,1%.
+
+Este post refaz e atualiza um projeto que comecei em 2022. O script original está [neste repositório](https://github.com/welli45/PNS).
+
+# Pacotes
+
+**PNSIBGE** baixa e prepara os microdados da PNS. **survey** faz as estimativas para amostras complexas. **tidyverse** cuida do tratamento dos dados e dos gráficos.
+
+```{r}
+library(PNSIBGE)
+library(survey)
+library(tidyverse)
+```
+
+# Baixando os dados
+
+O argumento `anthropometry = TRUE` seleciona as pessoas que foram pesadas e medidas. Em `vars`, listo só as variáveis de que preciso, o que economiza memória. Uso `design = FALSE` para criar os indicadores primeiro e aplicar o plano amostral depois.
+
+```{r}
+variaveis <- c("M001", "W001",      # situação da entrevista e da medição
+               "W00103", "W00203",  # peso (kg) e altura (cm)
+               "C006", "C008",      # sexo e idade
+               "VDF003")            # rendimento domiciliar per capita
+
+baixar_pns <- function(ano) {
+  get_pns(year = ano, vars = variaveis, anthropometry = TRUE,
+          labels = TRUE, deflator = FALSE, design = FALSE)
+}
+
+pns_2013 <- baixar_pns(2013)
+pns_2019 <- baixar_pns(2019)
+```
+
+# Criando os indicadores
+
+O Índice de Massa Corporal (IMC) é o peso, em quilos, dividido pelo quadrado da altura, em metros. Entre adultos, IMC de 25 ou mais indica **excesso de peso**, e de 30 ou mais, **obesidade**. Quem tem obesidade, portanto, também entra no excesso de peso.
+
+Como as duas edições recebem o mesmo tratamento, escrevi uma única função. O salário mínimo entra como argumento porque o valor mudou: R$ 678 em 2013 e R$ 998 em 2019.
+
+```{r}
+criar_indicadores <- function(dados, salario_minimo) {
+  dados |>
+    mutate(
+      IMC = W00103 / (W00203 / 100)^2,
+      excesso_peso = IMC >= 25,
+      obesidade = IMC >= 30,
+      # os rótulos de sexo mudaram entre as edições
+      sexo = if_else(C006 %in% c("Homem", "Masculino"), "Homens", "Mulheres"),
+      faixa_idade = cut(
+        C008,
+        breaks = c(18, 30, 45, 60, 75, Inf),
+        labels = c("18 a 29 anos", "30 a 44 anos", "45 a 59 anos",
+                   "60 a 74 anos", "75 anos ou mais"),
+        right = FALSE
+      ),
+      renda_per_capita = cut(
+        VDF003,
+        breaks = c(-Inf, 0.5, 1, 2, 3, Inf) * salario_minimo,
+        labels = c("Até 1/2 SM", "1/2 até 1 SM", "1 até 2 SM",
+                   "2 até 3 SM", "Mais de 3 SM")
+      )
+    )
+}
+
+pns_2013 <- criar_indicadores(pns_2013, salario_minimo = 678)
+pns_2019 <- criar_indicadores(pns_2019, salario_minimo = 998)
+```
+
+# Aplicando o plano amostral
+
+A função `pns_design()` incorpora estratos, conglomerados e pesos. Só depois disso filtro os adultos: filtrar antes prejudicaria o cálculo dos erros amostrais. O filtro é necessário porque a edição de 2019 também mediu adolescentes de 15 a 17 anos.
+
+```{r}
+adultos_2013 <- pns_design(data_pns = pns_2013) |> subset(C008 >= 18)
+adultos_2019 <- pns_design(data_pns = pns_2019) |> subset(C008 >= 18)
+```
+
+O tamanho das duas amostras é muito diferente, e isso pesa em toda a análise:
+
+```{r}
+tibble(
+  Ano = c("2013", "2019"),
+  `Adultos medidos` = c(sum(pns_2013$C008 >= 18 & !is.na(pns_2013$IMC)),
+                        sum(pns_2019$C008 >= 18 & !is.na(pns_2019$IMC)))
+) |>
+  knitr::kable(format.args = list(big.mark = ".", decimal.mark = ","))
+```
+
+Em 2019, o IBGE mediu apenas uma parte da amostra, dimensionada para resultados do **Brasil como um todo**. Por isso, não calculo estimativas por estado para esse ano.
+
+# Prevalência em 2013 e 2019
+
+A função abaixo devolve a estimativa em percentual, com intervalo de confiança de 95%.
+
+```{r}
+prevalencia <- function(plano, indicador, ano) {
+  est <- svymean(reformulate(indicador), plano, na.rm = TRUE)
+  ic <- confint(est)
+  linha <- paste0(indicador, "TRUE")
+  tibble(
+    Ano = ano,
+    Indicador = indicador,
+    Prevalencia = 100 * coef(est)[[linha]],
+    IC_inferior = 100 * ic[linha, 1],
+    IC_superior = 100 * ic[linha, 2]
+  )
+}
+
+bind_rows(
+  prevalencia(adultos_2013, "excesso_peso", "2013"),
+  prevalencia(adultos_2019, "excesso_peso", "2019"),
+  prevalencia(adultos_2013, "obesidade", "2013"),
+  prevalencia(adultos_2019, "obesidade", "2019")
+) |>
+  mutate(Indicador = recode(Indicador, excesso_peso = "Excesso de peso",
+                            obesidade = "Obesidade")) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","),
+               col.names = c("Ano", "Indicador", "Prevalência (%)",
+                             "IC 95% inferior", "IC 95% superior"))
+```
+
+Os dois indicadores cresceram, e os intervalos de 2013 e 2019 não se sobrepõem. Em 2019, mais de um em cada quatro adultos tinha obesidade.
+
+**Conferência:** os valores de 2019 são iguais aos publicados pelo IBGE no volume [Atenção primária à saúde e informações antropométricas](https://biblioteca.ibge.gov.br/visualizacao/livros/liv101758.pdf), que registra 60,3% de excesso de peso e 25,9% de obesidade.
+
+**O peso amostral faz diferença?** Faz. Uma média simples dos dados de 2019 daria uma obesidade menor:
+
+```{r}
+simples <- with(pns_2019, mean(obesidade[C008 >= 18], na.rm = TRUE))
+cat("Média simples em 2019:", format(round(100 * simples, 1), decimal.mark = ","), "%")
+```
+
+# Quem são os adultos com obesidade
+
+A função `por_grupo()` repete o cálculo para qualquer característica.
+
+```{r}
+por_grupo <- function(plano, ano, grupo) {
+  est <- svyby(~obesidade, reformulate(grupo), plano, svymean, na.rm = TRUE)
+  ic <- confint(est)
+  ic <- ic[str_detect(rownames(ic), "obesidadeTRUE$"), , drop = FALSE]
+  tibble(
+    Ano = ano,
+    Caracteristica = grupo,
+    Grupo = as.character(est[[grupo]]),
+    Prevalencia = 100 * est$obesidadeTRUE,
+    IC_inferior = 100 * ic[, 1],
+    IC_superior = 100 * ic[, 2]
+  )
+}
+
+grupos <- c("sexo", "faixa_idade", "renda_per_capita")
+
+resultados <- bind_rows(
+  map(grupos, \(g) por_grupo(adultos_2013, "2013", g)),
+  map(grupos, \(g) por_grupo(adultos_2019, "2019", g))
+)
+```
+
+## Sexo
+
+```{r}
+resultados |>
+  filter(Caracteristica == "sexo") |>
+  arrange(Grupo, Ano) |>
+  select(Grupo, Ano, Prevalencia, IC_inferior, IC_superior) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","),
+               col.names = c("Sexo", "Ano", "Prevalência (%)",
+                             "IC 95% inferior", "IC 95% superior"))
+```
+
+A obesidade é mais frequente entre as mulheres nas duas edições, e cresceu nos dois grupos.
+
+## Idade
+
+```{r}
+#| fig-alt: "Gráfico de barras da prevalência de obesidade por faixa de idade em 2013 e 2019. O maior valor é o da faixa de 45 a 59 anos em 2019, com 36,1%."
+#| fig-width: 8
+resultados |>
+  filter(Caracteristica == "faixa_idade") |>
+  ggplot(aes(Grupo, Prevalencia, fill = Ano)) +
+  geom_col(position = position_dodge(0.8), width = 0.7) +
+  geom_errorbar(aes(ymin = IC_inferior, ymax = IC_superior),
+                position = position_dodge(0.8), width = 0.2) +
+  scale_fill_manual(values = c("2013" = "#9DB4C8", "2019" = "#1F4E79")) +
+  labs(title = "Obesidade cresceu mais entre 45 e 59 anos",
+       subtitle = "Adultos com obesidade, com intervalo de confiança de 95%",
+       x = NULL, y = "% de adultos", fill = NULL,
+       caption = "Fonte: IBGE, Pesquisa Nacional de Saúde 2013 e 2019. Elaboração própria.") +
+  theme_minimal() +
+  theme(legend.position = "top", panel.grid.major.x = element_blank())
+```
+
+A obesidade aumenta até a faixa de 45 a 59 anos e recua entre os mais velhos. Essa também é a única faixa em que os intervalos de 2013 e 2019 não se sobrepõem. Nas demais, a estimativa subiu, mas a amostra menor de 2019 não permite afirmar com segurança que houve aumento.
+
+## Renda
+
+```{r}
+resultados |>
+  filter(Caracteristica == "renda_per_capita") |>
+  select(Grupo, Ano, Prevalencia) |>
+  pivot_wider(names_from = Ano, values_from = Prevalencia) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","),
+               col.names = c("Rendimento domiciliar per capita", "2013 (%)", "2019 (%)"))
+```
+
+Em 2013, a obesidade era menor entre os mais pobres. Em 2019, os intervalos de todas as faixas de renda se sobrepõem, então não dá para apontar uma diferença por renda.
+
+# Preparando a base para o Power BI
+
+O Power BI não calcula o plano amostral. Por isso, exporto as prevalências já estimadas, com os intervalos de confiança, em formato longo. No painel, `Caracteristica` vira um filtro e `Grupo`, o eixo do gráfico.
+
+```{r}
+write_csv(resultados, "pns_obesidade.csv")
+
+resultados |>
+  slice_head(n = 4) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","))
+```
+
+# Limites
+
+-   Os dados mostram **quanto** a obesidade cresceu, não **por que** cresceu.
+-   A amostra de 2019 é menor, o que alarga os intervalos e impede análises por estado.
+-   O IMC é um indicador populacional e não substitui uma avaliação clínica individual.

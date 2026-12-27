@@ -14,8 +14,3180 @@
 <title>Portfólio de Dados</title>
 <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-R/</link>
 </image>
-<generator>quarto-1.7.32</generator>
-<lastBuildDate>Sat, 28 Dec 2024 03:00:00 GMT</lastBuildDate>
+<generator>quarto-1.11.9</generator>
+<lastBuildDate>Sun, 27 Dec 2026 03:00:00 GMT</lastBuildDate>
+<item>
+  <title>Ir ao culto aumenta a chance de trabalhar? Um teste com regressão logística em R</title>
+  <dc:creator>Wellington Santos Souza</dc:creator>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-religiao-trabalho.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="o-problema" class="level1">
+<h1>O problema</h1>
+<p>Comunidades religiosas aproximam pessoas. Será que essa proximidade ajuda a conseguir trabalho? Essa foi a pergunta do artigo <strong>Redes de fé e trabalho: o impacto das redes religiosas na empregabilidade no Brasil</strong>, que apresentei em novembro de 2024 no GT 9, <em>Institucionalismo, desigualdades sociais e intersecionalidade</em>.</p>
+<p>A hipótese partia da teoria dos laços sociais de <a href="http://www.jstor.org/stable/2776392">Granovetter (1973)</a>: quem participa mais da comunidade de culto teria mais acesso a oportunidades.</p>
+<p><strong>Principais resultados</strong></p>
+<ul>
+<li>Quem vai ao culto mais de uma vez por semana trabalha <strong>menos</strong> do que os demais grupos.</li>
+<li>Essa diferença perde força quando se consideram idade, sexo e escolaridade. No conjunto, a frequência ao culto deixa de ser estatisticamente significativa.</li>
+<li><strong>Idade, sexo e escolaridade</strong> são os fatores mais associados a ter trabalho.</li>
+<li>Os dados, portanto, <strong>não confirmam</strong> a hipótese inicial.</li>
+</ul>
+<p>O código original está <a href="https://github.com/welli45/artigo-religiao-mercado-de-trabalho">neste repositório</a>. Neste post, refaço o modelo e reviso o teste estatístico principal.</p>
+</section>
+<section id="dados-e-pacotes" class="level1">
+<h1>Dados e pacotes</h1>
+<p>Uso a 7ª onda do <strong>World Values Survey (WVS)</strong>, com as entrevistas feitas no Brasil em 2018. O arquivo pode ser obtido no <a href="https://www.worldvaluessurvey.org/WVSContents.jsp">site da pesquisa</a>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(survey)</span>
+<span id="cb1-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span>
+<span id="cb1-3"></span>
+<span id="cb1-4">wvs_brasil <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">readRDS</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"WVS_Cross-National_Wave_7_Rds_v5_0.rds"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb1-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(B_COUNTRY_ALPHA <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"BRA"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb1-6">  haven<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">zap_labels</span>()  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># deixa só os códigos numéricos</span></span></code></pre></div></div>
+</div>
+</section>
+<section id="preparando-as-variáveis" class="level1">
+<h1>Preparando as variáveis</h1>
+<p>A variável de interesse é <strong>ter trabalho</strong>: vale 1 para quem trabalha em tempo integral, parcial ou por conta própria. Vale 0 para aposentados, donas de casa, estudantes e desempregados.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">base <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> wvs_brasil <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">transmute</span>(</span>
+<span id="cb2-3">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">id =</span> D_INTERVIEW,</span>
+<span id="cb2-4">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">peso =</span> W_WEIGHT,</span>
+<span id="cb2-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">situacao =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q279),</span>
+<span id="cb2-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">trabalha =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">case_when</span>(situacao <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, situacao <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>),</span>
+<span id="cb2-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">culto =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q171), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">levels =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>,</span>
+<span id="cb2-8">                   <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Mais de 1x por semana"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"1x por semana"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"1x por mês"</span>,</span>
+<span id="cb2-9">                              <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Só em dias santos"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"1x por ano"</span>,</span>
+<span id="cb2-10">                              <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Menos de 1x por ano"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Nunca"</span>)),</span>
+<span id="cb2-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">religiao =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">if_else</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q289CS9) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q289CS9), <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NA</span>)),</span>
+<span id="cb2-12">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">idade =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(X003R), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">levels =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>,</span>
+<span id="cb2-13">                   <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"18 a 24"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"25 a 34"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"35 a 44"</span>,</span>
+<span id="cb2-14">                              <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"45 a 54"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"55 a 64"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"65 ou mais"</span>)),</span>
+<span id="cb2-15">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">sexo =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q260), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">levels =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Homem"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Mulher"</span>)),</span>
+<span id="cb2-16">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">escolaridade =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q275R), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">levels =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>,</span>
+<span id="cb2-17">                          <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Baixa"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Média"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Alta"</span>)),</span>
+<span id="cb2-18">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cor =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q290), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">levels =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">76001</span><span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">:</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">76005</span>,</span>
+<span id="cb2-19">                 <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Branca"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Preta/Parda"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Preta/Parda"</span>,</span>
+<span id="cb2-20">                            <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Amarela"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Indígena"</span>)),</span>
+<span id="cb2-21">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">importancia =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q6),</span>
+<span id="cb2-22">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">estado_civil =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(Q273)</span>
+<span id="cb2-23">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-24">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># mesmos filtros do artigo, para reproduzir a amostra</span></span>
+<span id="cb2-25">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(importancia <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, estado_civil <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-26">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">drop_na</span>()</span>
+<span id="cb2-27"></span>
+<span id="cb2-28"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nrow</span>(base)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 1673</code></pre>
+</div>
+</div>
+<p>O modelo usa, portanto, 1.673 entrevistas.</p>
+</section>
+<section id="primeiro-olhar" class="level1">
+<h1>Primeiro olhar</h1>
+<p>Antes do modelo, calculo a proporção de pessoas que trabalham em cada grupo de frequência ao culto, já com os pesos da amostra.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">plano <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">svydesign</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ids =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>id, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">weights =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>peso, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> base)</span>
+<span id="cb4-2"></span>
+<span id="cb4-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">svyby</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>trabalha, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>culto, plano, svymean) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as_tibble</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">transmute</span>(culto, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">trabalha =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> trabalha) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-6">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>),</span>
+<span id="cb4-7">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col.names =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Frequência ao culto"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Trabalham (%)"</span>))</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Frequência ao culto</th>
+<th style="text-align: right;">Trabalham (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mais de 1x por semana</td>
+<td style="text-align: right;">38,5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1x por semana</td>
+<td style="text-align: right;">49,8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1x por mês</td>
+<td style="text-align: right;">52,2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Só em dias santos</td>
+<td style="text-align: right;">61,3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1x por ano</td>
+<td style="text-align: right;">50,6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Menos de 1x por ano</td>
+<td style="text-align: right;">54,7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Nunca</td>
+<td style="text-align: right;">51,6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>O grupo mais assíduo é o que menos trabalha. Mas isso pode refletir a composição do grupo, e não o culto: idosos, por exemplo, trabalham menos e podem frequentar mais. É para separar esses fatores que serve a regressão.</p>
+</section>
+<section id="o-modelo" class="level1">
+<h1>O modelo</h1>
+<p>Ajusto uma regressão logística ponderada. O resultado é a <strong>razão de chances</strong>: acima de 1, a chance de trabalhar é maior do que no grupo de referência; abaixo de 1, é menor.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">modelo <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">svyglm</span>(</span>
+<span id="cb5-2">  trabalha <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> culto <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> religiao <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> idade <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> sexo <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> escolaridade <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> cor,</span>
+<span id="cb5-3">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">design =</span> plano, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">family =</span> quasibinomial</span>
+<span id="cb5-4">)</span>
+<span id="cb5-5"></span>
+<span id="cb5-6">ic <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">confint</span>(modelo))</span>
+<span id="cb5-7">razoes <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(</span>
+<span id="cb5-8">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">termo =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">names</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coef</span>(modelo)),</span>
+<span id="cb5-9">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">razao =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">exp</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coef</span>(modelo)),</span>
+<span id="cb5-10">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">inferior =</span> ic[, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>],</span>
+<span id="cb5-11">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">superior =</span> ic[, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>]</span>
+<span id="cb5-12">)</span></code></pre></div></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">variaveis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">culto =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Culto (ref.: mais de 1x por semana)"</span>,</span>
+<span id="cb6-2">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">idade =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Idade (ref.: 18 a 24)"</span>,</span>
+<span id="cb6-3">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">sexo =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Sexo (ref.: homem)"</span>,</span>
+<span id="cb6-4">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">escolaridade =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Escolaridade (ref.: baixa)"</span>)</span>
+<span id="cb6-5"></span>
+<span id="cb6-6">razoes <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">variavel =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_extract</span>(termo, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"^(culto|idade|sexo|escolaridade)"</span>),</span>
+<span id="cb6-8">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">categoria =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_remove</span>(termo, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"^(culto|idade|sexo|escolaridade)"</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-9">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">is.na</span>(variavel)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">categoria =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_rev</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_inorder</span>(categoria)),</span>
+<span id="cb6-11">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">variavel =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">factor</span>(variaveis[variavel], <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">levels =</span> variaveis)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(razao, categoria)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_vline</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xintercept =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linetype =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"dashed"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"grey50"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_pointrange</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xmin =</span> inferior, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">xmax =</span> superior), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#1F4E79"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">format</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(razao, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">nsmall =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>)),</span>
+<span id="cb6-16">            <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">vjust =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.9</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_log10</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">breaks =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.25</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>),</span>
+<span id="cb6-18">                <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"0,25"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"0,5"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"1"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"4"</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-19">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">facet_grid</span>(variavel <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> ., <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">scales =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"free_y"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">space =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"free_y"</span>,</span>
+<span id="cb6-20">             <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labeller =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">label_wrap_gen</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-21">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Idade, sexo e escolaridade pesam mais do que o culto"</span>,</span>
+<span id="cb6-22">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Razão de chances de ter trabalho, com intervalo de 95%"</span>,</span>
+<span id="cb6-23">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Razão de chances (escala logarítmica)"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>,</span>
+<span id="cb6-24">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">caption =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Fonte: World Values Survey, 7ª onda, Brasil, 2018. Elaboração própria."</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-25">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb6-26">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">strip.text.y =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">angle =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hjust =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>),</span>
+<span id="cb6-27">        <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid.minor =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>())</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-religiao-trabalho_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" alt="Gráfico das razões de chances de ter trabalho, com intervalos de 95%. Pessoas de 25 a 54 anos e com mais escolaridade têm mais chance; mulheres e pessoas de 65 anos ou mais têm menos." width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Comparando pessoas parecidas nas demais características:</p>
+<ul>
+<li><strong>Idade:</strong> quem tem de 35 a 44 anos tem 4,7 vezes a chance de trabalhar de quem tem de 18 a 24. A partir dos 65, a chance cai para 0,39.</li>
+<li><strong>Sexo:</strong> a chance das mulheres é 0,38 da dos homens, ou seja, 62% menor.</li>
+<li><strong>Escolaridade:</strong> com escolaridade alta, a chance é 3 vezes a de quem tem escolaridade baixa.</li>
+<li><strong>Culto:</strong> três grupos têm chance cerca de 1,5 vez a dos mais assíduos. Um deles, porém, é o de quem vai <strong>menos de uma vez por ano</strong>. Não há, portanto, um padrão de “quanto mais culto, mais trabalho”.</li>
+</ul>
+</section>
+<section id="a-frequência-ao-culto-importa-no-conjunto" class="level1">
+<h1>A frequência ao culto importa no conjunto?</h1>
+<p>Olhar categoria por categoria pode enganar. O teste correto avalia a variável inteira, e aqui a escolha do teste muda a conclusão.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">termos <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">culto =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Frequência ao culto"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">religiao =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Religião"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">idade =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Idade"</span>,</span>
+<span id="cb7-2">            <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">sexo =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Sexo"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">escolaridade =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Escolaridade"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">cor =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Cor/raça"</span>)</span>
+<span id="cb7-3"></span>
+<span id="cb7-4">formatar_p <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(p) {</span>
+<span id="cb7-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">if_else</span>(p <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.001</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"&lt; 0,001"</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">format</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(p, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">nsmall =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>))</span>
+<span id="cb7-6">}</span>
+<span id="cb7-7"></span>
+<span id="cb7-8"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># sequencial: cada variável é controlada só pelas que entraram antes dela</span></span>
+<span id="cb7-9">sequencial <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">anova</span>(modelo, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">test =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Chisq"</span>)</span>
+<span id="cb7-10">p_sequencial <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map_dbl</span>(sequencial, \(x) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(x<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>p))</span>
+<span id="cb7-11"></span>
+<span id="cb7-12"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># ajustado: cada variável é controlada por todas as outras</span></span>
+<span id="cb7-13">p_ajustado <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map_dbl</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">names</span>(termos), \(v) {</span>
+<span id="cb7-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">regTermTest</span>(modelo, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">reformulate</span>(v), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">method =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"LRT"</span>)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>p)</span>
+<span id="cb7-15">})</span>
+<span id="cb7-16"></span>
+<span id="cb7-17"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(</span>
+<span id="cb7-18">  Variável <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> termos,</span>
+<span id="cb7-19">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">p, teste sequencial</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map_chr</span>(p_sequencial, formatar_p),</span>
+<span id="cb7-20">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">p, teste ajustado</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map_chr</span>(p_ajustado, formatar_p)</span>
+<span id="cb7-21">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb7-22">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>()</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variável</th>
+<th style="text-align: left;">p, teste sequencial</th>
+<th style="text-align: left;">p, teste ajustado</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Frequência ao culto</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: left;">0,174</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Religião</td>
+<td style="text-align: left;">0,188</td>
+<td style="text-align: left;">0,313</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Idade</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: left;">&lt; 0,001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sexo</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: left;">&lt; 0,001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Escolaridade</td>
+<td style="text-align: left;">&lt; 0,001</td>
+<td style="text-align: left;">&lt; 0,001</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cor/raça</td>
+<td style="text-align: left;">0,063</td>
+<td style="text-align: left;">0,063</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>No artigo, usei o teste <strong>sequencial</strong>. Como a frequência ao culto entrava primeiro no modelo, ela era avaliada <strong>sem</strong> o controle de idade, sexo e escolaridade, e parecia muito significativa. No teste <strong>ajustado</strong>, que considera todas as variáveis ao mesmo tempo, o efeito deixa de ser significativo.</p>
+<section id="e-entre-quem-está-no-mercado-de-trabalho" class="level2">
+<h2 class="anchored" data-anchor-id="e-entre-quem-está-no-mercado-de-trabalho">E entre quem está no mercado de trabalho?</h2>
+<p>Aposentados e estudantes contam como “sem trabalho”, embora muitos não estejam procurando emprego. Repito o teste apenas com quem trabalha ou está desempregado:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1">modelo_ativos <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">update</span>(modelo, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">design =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">subset</span>(plano, situacao <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">7</span>)))</span>
+<span id="cb8-2">teste_ativos <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">regTermTest</span>(modelo_ativos, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>culto, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">method =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"LRT"</span>)</span>
+<span id="cb8-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cat</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Frequência ao culto, p ="</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">formatar_p</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(teste_ativos<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>p)))</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Frequência ao culto, p = 0,419</code></pre>
+</div>
+</div>
+<p>A conclusão se mantém: não há evidência de associação entre a frequência ao culto e ter trabalho.</p>
+</section>
+</section>
+<section id="limites" class="level1">
+<h1>Limites</h1>
+<ul>
+<li>O estudo mostra <strong>associações</strong>, não causas. Os dados são de um único momento.</li>
+<li>A pesquisa não pergunta <strong>como</strong> a pessoa conseguiu o emprego, o que seria necessário para testar o papel das redes religiosas diretamente.</li>
+<li>Alguns grupos religiosos têm pouquíssimos entrevistados. Por isso, não interpreto os resultados por religião.</li>
+<li>Não encontrar evidência não prova que o efeito não exista: ele pode ser pequeno demais para esta amostra.</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>r</category>
+  <category>regressão logística</category>
+  <category>survey</category>
+  <category>religião</category>
+  <category>mercado de trabalho</category>
+  <category>WVS</category>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-religiao-trabalho.html</guid>
+  <pubDate>Sun, 27 Dec 2026 03:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>Obesidade no Brasil passou de 20,8% para 25,9% dos adultos: analisando a PNS em R</title>
+  <dc:creator>Wellington Santos Souza</dc:creator>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-PNS.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="o-problema" class="level1">
+<h1>O problema</h1>
+<p>Qual é a proporção de adultos com obesidade no Brasil, e como ela mudou entre 2013 e 2019? A <strong>Pesquisa Nacional de Saúde (PNS)</strong>, do IBGE, permite responder porque mediu o peso e a altura dos entrevistados, em vez de apenas perguntar.</p>
+<p>Há um cuidado essencial: a PNS é uma pesquisa por <strong>amostra complexa</strong>. Os domicílios são sorteados em etapas, com estratos, conglomerados e pesos diferentes. Uma média simples ignora esse desenho e distorce tanto a estimativa quanto a margem de erro.</p>
+<p><strong>Principais resultados</strong></p>
+<ul>
+<li>A obesidade passou de <strong>20,8%</strong> dos adultos em 2013 para <strong>25,9%</strong> em 2019.</li>
+<li>O excesso de peso passou de <strong>56,9%</strong> para <strong>60,3%</strong>.</li>
+<li>Em 2019, a obesidade era maior entre as mulheres (29,5%) do que entre os homens (21,8%).</li>
+<li>O aumento mais claro foi na faixa de 45 a 59 anos: de 26,6% para 36,1%.</li>
+</ul>
+<p>Este post refaz e atualiza um projeto que comecei em 2022. O script original está <a href="https://github.com/welli45/PNS">neste repositório</a>.</p>
+</section>
+<section id="pacotes" class="level1">
+<h1>Pacotes</h1>
+<p><strong>PNSIBGE</strong> baixa e prepara os microdados da PNS. <strong>survey</strong> faz as estimativas para amostras complexas. <strong>tidyverse</strong> cuida do tratamento dos dados e dos gráficos.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(PNSIBGE)</span>
+<span id="cb1-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(survey)</span>
+<span id="cb1-3"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span></code></pre></div></div>
+</div>
+</section>
+<section id="baixando-os-dados" class="level1">
+<h1>Baixando os dados</h1>
+<p>O argumento <code>anthropometry = TRUE</code> seleciona as pessoas que foram pesadas e medidas. Em <code>vars</code>, listo só as variáveis de que preciso, o que economiza memória. Uso <code>design = FALSE</code> para criar os indicadores primeiro e aplicar o plano amostral depois.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">variaveis <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"M001"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"W001"</span>,      <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># situação da entrevista e da medição</span></span>
+<span id="cb2-2">               <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"W00103"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"W00203"</span>,  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># peso (kg) e altura (cm)</span></span>
+<span id="cb2-3">               <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"C006"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"C008"</span>,      <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># sexo e idade</span></span>
+<span id="cb2-4">               <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"VDF003"</span>)            <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># rendimento domiciliar per capita</span></span>
+<span id="cb2-5"></span>
+<span id="cb2-6">baixar_pns <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(ano) {</span>
+<span id="cb2-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">get_pns</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">year =</span> ano, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">vars =</span> variaveis, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">anthropometry =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>,</span>
+<span id="cb2-8">          <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">deflator =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">design =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>)</span>
+<span id="cb2-9">}</span>
+<span id="cb2-10"></span>
+<span id="cb2-11">pns_2013 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">baixar_pns</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2013</span>)</span>
+<span id="cb2-12">pns_2019 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">baixar_pns</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2019</span>)</span></code></pre></div></div>
+</div>
+</section>
+<section id="criando-os-indicadores" class="level1">
+<h1>Criando os indicadores</h1>
+<p>O Índice de Massa Corporal (IMC) é o peso, em quilos, dividido pelo quadrado da altura, em metros. Entre adultos, IMC de 25 ou mais indica <strong>excesso de peso</strong>, e de 30 ou mais, <strong>obesidade</strong>. Quem tem obesidade, portanto, também entra no excesso de peso.</p>
+<p>Como as duas edições recebem o mesmo tratamento, escrevi uma única função. O salário mínimo entra como argumento porque o valor mudou: R$ 678 em 2013 e R$ 998 em 2019.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">criar_indicadores <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(dados, salario_minimo) {</span>
+<span id="cb3-2">  dados <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-3">    <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(</span>
+<span id="cb3-4">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">IMC =</span> W00103 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> (W00203 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span>)<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">^</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>,</span>
+<span id="cb3-5">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">excesso_peso =</span> IMC <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">25</span>,</span>
+<span id="cb3-6">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">obesidade =</span> IMC <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span>,</span>
+<span id="cb3-7">      <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># os rótulos de sexo mudaram entre as edições</span></span>
+<span id="cb3-8">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">sexo =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">if_else</span>(C006 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Homem"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Masculino"</span>), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Homens"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Mulheres"</span>),</span>
+<span id="cb3-9">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">faixa_idade =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cut</span>(</span>
+<span id="cb3-10">        C008,</span>
+<span id="cb3-11">        <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">breaks =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">30</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">45</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">60</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">75</span>, <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">Inf</span>),</span>
+<span id="cb3-12">        <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"18 a 29 anos"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"30 a 44 anos"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"45 a 59 anos"</span>,</span>
+<span id="cb3-13">                   <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"60 a 74 anos"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"75 anos ou mais"</span>),</span>
+<span id="cb3-14">        <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">right =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span></span>
+<span id="cb3-15">      ),</span>
+<span id="cb3-16">      <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">renda_per_capita =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cut</span>(</span>
+<span id="cb3-17">        VDF003,</span>
+<span id="cb3-18">        <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">breaks =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">Inf</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.5</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">Inf</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> salario_minimo,</span>
+<span id="cb3-19">        <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">labels =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Até 1/2 SM"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"1/2 até 1 SM"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"1 até 2 SM"</span>,</span>
+<span id="cb3-20">                   <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2 até 3 SM"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Mais de 3 SM"</span>)</span>
+<span id="cb3-21">      )</span>
+<span id="cb3-22">    )</span>
+<span id="cb3-23">}</span>
+<span id="cb3-24"></span>
+<span id="cb3-25">pns_2013 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">criar_indicadores</span>(pns_2013, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">salario_minimo =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">678</span>)</span>
+<span id="cb3-26">pns_2019 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">criar_indicadores</span>(pns_2019, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">salario_minimo =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">998</span>)</span></code></pre></div></div>
+</div>
+</section>
+<section id="aplicando-o-plano-amostral" class="level1">
+<h1>Aplicando o plano amostral</h1>
+<p>A função <code>pns_design()</code> incorpora estratos, conglomerados e pesos. Só depois disso filtro os adultos: filtrar antes prejudicaria o cálculo dos erros amostrais. O filtro é necessário porque a edição de 2019 também mediu adolescentes de 15 a 17 anos.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">adultos_2013 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pns_design</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data_pns =</span> pns_2013) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">subset</span>(C008 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18</span>)</span>
+<span id="cb4-2">adultos_2019 <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pns_design</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data_pns =</span> pns_2019) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">subset</span>(C008 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18</span>)</span></code></pre></div></div>
+</div>
+<p>O tamanho das duas amostras é muito diferente, e isso pesa em toda a análise:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(</span>
+<span id="cb5-2">  <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Ano =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2013"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2019"</span>),</span>
+<span id="cb5-3">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Adultos medidos</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(pns_2013<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>C008 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">is.na</span>(pns_2013<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>IMC)),</span>
+<span id="cb5-4">                        <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">sum</span>(pns_2019<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>C008 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&amp;</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">is.na</span>(pns_2019<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>IMC)))</span>
+<span id="cb5-5">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-6">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">big.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"."</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>))</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ano</th>
+<th style="text-align: right;">Adultos medidos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2013</td>
+<td style="text-align: right;">59.402</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2019</td>
+<td style="text-align: right;">6.571</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Em 2019, o IBGE mediu apenas uma parte da amostra, dimensionada para resultados do <strong>Brasil como um todo</strong>. Por isso, não calculo estimativas por estado para esse ano.</p>
+</section>
+<section id="prevalência-em-2013-e-2019" class="level1">
+<h1>Prevalência em 2013 e 2019</h1>
+<p>A função abaixo devolve a estimativa em percentual, com intervalo de confiança de 95%.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">prevalencia <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(plano, indicador, ano) {</span>
+<span id="cb6-2">  est <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">svymean</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">reformulate</span>(indicador), plano, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">na.rm =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb6-3">  ic <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">confint</span>(est)</span>
+<span id="cb6-4">  linha <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(indicador, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"TRUE"</span>)</span>
+<span id="cb6-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(</span>
+<span id="cb6-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Ano =</span> ano,</span>
+<span id="cb6-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Indicador =</span> indicador,</span>
+<span id="cb6-8">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Prevalencia =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">coef</span>(est)[[linha]],</span>
+<span id="cb6-9">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">IC_inferior =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> ic[linha, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>],</span>
+<span id="cb6-10">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">IC_superior =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> ic[linha, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>]</span>
+<span id="cb6-11">  )</span>
+<span id="cb6-12">}</span>
+<span id="cb6-13"></span>
+<span id="cb6-14"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>(</span>
+<span id="cb6-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">prevalencia</span>(adultos_2013, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"excesso_peso"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2013"</span>),</span>
+<span id="cb6-16">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">prevalencia</span>(adultos_2019, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"excesso_peso"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2019"</span>),</span>
+<span id="cb6-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">prevalencia</span>(adultos_2013, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"obesidade"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2013"</span>),</span>
+<span id="cb6-18">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">prevalencia</span>(adultos_2019, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"obesidade"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2019"</span>)</span>
+<span id="cb6-19">) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-20">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Indicador =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">recode</span>(Indicador, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">excesso_peso =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Excesso de peso"</span>,</span>
+<span id="cb6-21">                            <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">obesidade =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Obesidade"</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-22">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>),</span>
+<span id="cb6-23">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col.names =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Ano"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Indicador"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Prevalência (%)"</span>,</span>
+<span id="cb6-24">                             <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"IC 95% inferior"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"IC 95% superior"</span>))</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ano</th>
+<th style="text-align: left;">Indicador</th>
+<th style="text-align: right;">Prevalência (%)</th>
+<th style="text-align: right;">IC 95% inferior</th>
+<th style="text-align: right;">IC 95% superior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2013</td>
+<td style="text-align: left;">Excesso de peso</td>
+<td style="text-align: right;">56,9</td>
+<td style="text-align: right;">56,2</td>
+<td style="text-align: right;">57,7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2019</td>
+<td style="text-align: left;">Excesso de peso</td>
+<td style="text-align: right;">60,3</td>
+<td style="text-align: right;">58,2</td>
+<td style="text-align: right;">62,3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2013</td>
+<td style="text-align: left;">Obesidade</td>
+<td style="text-align: right;">20,8</td>
+<td style="text-align: right;">20,2</td>
+<td style="text-align: right;">21,4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2019</td>
+<td style="text-align: left;">Obesidade</td>
+<td style="text-align: right;">25,9</td>
+<td style="text-align: right;">22,7</td>
+<td style="text-align: right;">29,1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Os dois indicadores cresceram, e os intervalos de 2013 e 2019 não se sobrepõem. Em 2019, mais de um em cada quatro adultos tinha obesidade.</p>
+<p><strong>Conferência:</strong> os valores de 2019 são iguais aos publicados pelo IBGE no volume <a href="https://biblioteca.ibge.gov.br/visualizacao/livros/liv101758.pdf">Atenção primária à saúde e informações antropométricas</a>, que registra 60,3% de excesso de peso e 25,9% de obesidade.</p>
+<p><strong>O peso amostral faz diferença?</strong> Faz. Uma média simples dos dados de 2019 daria uma obesidade menor:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1">simples <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">with</span>(pns_2019, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mean</span>(obesidade[C008 <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">18</span>], <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">na.rm =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>))</span>
+<span id="cb7-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">cat</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Média simples em 2019:"</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">format</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> simples, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%"</span>)</span></code></pre></div></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Média simples em 2019: 24 %</code></pre>
+</div>
+</div>
+</section>
+<section id="quem-são-os-adultos-com-obesidade" class="level1">
+<h1>Quem são os adultos com obesidade</h1>
+<p>A função <code>por_grupo()</code> repete o cálculo para qualquer característica.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1">por_grupo <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">function</span>(plano, ano, grupo) {</span>
+<span id="cb9-2">  est <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">svyby</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span>obesidade, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">reformulate</span>(grupo), plano, svymean, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">na.rm =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>)</span>
+<span id="cb9-3">  ic <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">confint</span>(est)</span>
+<span id="cb9-4">  ic <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> ic[<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">str_detect</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">rownames</span>(ic), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"obesidadeTRUE$"</span>), , drop <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">FALSE</span>]</span>
+<span id="cb9-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">tibble</span>(</span>
+<span id="cb9-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Ano =</span> ano,</span>
+<span id="cb9-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Caracteristica =</span> grupo,</span>
+<span id="cb9-8">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Grupo =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.character</span>(est[[grupo]]),</span>
+<span id="cb9-9">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">Prevalencia =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> est<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">$</span>obesidadeTRUE,</span>
+<span id="cb9-10">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">IC_inferior =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> ic[, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>],</span>
+<span id="cb9-11">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">IC_superior =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> ic[, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>]</span>
+<span id="cb9-12">  )</span>
+<span id="cb9-13">}</span>
+<span id="cb9-14"></span>
+<span id="cb9-15">grupos <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sexo"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"faixa_idade"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"renda_per_capita"</span>)</span>
+<span id="cb9-16"></span>
+<span id="cb9-17">resultados <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">bind_rows</span>(</span>
+<span id="cb9-18">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span>(grupos, \(g) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">por_grupo</span>(adultos_2013, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2013"</span>, g)),</span>
+<span id="cb9-19">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">map</span>(grupos, \(g) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">por_grupo</span>(adultos_2019, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2019"</span>, g))</span>
+<span id="cb9-20">)</span></code></pre></div></div>
+</div>
+<section id="sexo" class="level2">
+<h2 class="anchored" data-anchor-id="sexo">Sexo</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1">resultados <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(Caracteristica <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"sexo"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">arrange</span>(Grupo, Ano) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(Grupo, Ano, Prevalencia, IC_inferior, IC_superior) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb10-5">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>),</span>
+<span id="cb10-6">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col.names =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Sexo"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Ano"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Prevalência (%)"</span>,</span>
+<span id="cb10-7">                             <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"IC 95% inferior"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"IC 95% superior"</span>))</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sexo</th>
+<th style="text-align: left;">Ano</th>
+<th style="text-align: right;">Prevalência (%)</th>
+<th style="text-align: right;">IC 95% inferior</th>
+<th style="text-align: right;">IC 95% superior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Homens</td>
+<td style="text-align: left;">2013</td>
+<td style="text-align: right;">16,8</td>
+<td style="text-align: right;">16,0</td>
+<td style="text-align: right;">17,6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Homens</td>
+<td style="text-align: left;">2019</td>
+<td style="text-align: right;">21,8</td>
+<td style="text-align: right;">19,0</td>
+<td style="text-align: right;">24,6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mulheres</td>
+<td style="text-align: left;">2013</td>
+<td style="text-align: right;">24,4</td>
+<td style="text-align: right;">23,6</td>
+<td style="text-align: right;">25,2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mulheres</td>
+<td style="text-align: left;">2019</td>
+<td style="text-align: right;">29,5</td>
+<td style="text-align: right;">25,2</td>
+<td style="text-align: right;">33,8</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>A obesidade é mais frequente entre as mulheres nas duas edições, e cresceu nos dois grupos.</p>
+</section>
+<section id="idade" class="level2">
+<h2 class="anchored" data-anchor-id="idade">Idade</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1">resultados <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb11-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(Caracteristica <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"faixa_idade"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb11-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(Grupo, Prevalencia, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> Ano)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb11-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_col</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">position =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">position_dodge</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.7</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb11-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_errorbar</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ymin =</span> IC_inferior, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ymax =</span> IC_superior),</span>
+<span id="cb11-6">                <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">position =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">position_dodge</span>(<span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.2</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb11-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_fill_manual</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2013"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#9DB4C8"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2019"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#1F4E79"</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb11-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Obesidade cresceu mais entre 45 e 59 anos"</span>,</span>
+<span id="cb11-9">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Adultos com obesidade, com intervalo de confiança de 95%"</span>,</span>
+<span id="cb11-10">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"% de adultos"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>,</span>
+<span id="cb11-11">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">caption =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Fonte: IBGE, Pesquisa Nacional de Saúde 2013 e 2019. Elaboração própria."</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb11-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb11-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">legend.position =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"top"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid.major.x =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>())</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-PNS_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" alt="Gráfico de barras da prevalência de obesidade por faixa de idade em 2013 e 2019. O maior valor é o da faixa de 45 a 59 anos em 2019, com 36,1%." width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A obesidade aumenta até a faixa de 45 a 59 anos e recua entre os mais velhos. Essa também é a única faixa em que os intervalos de 2013 e 2019 não se sobrepõem. Nas demais, a estimativa subiu, mas a amostra menor de 2019 não permite afirmar com segurança que houve aumento.</p>
+</section>
+<section id="renda" class="level2">
+<h2 class="anchored" data-anchor-id="renda">Renda</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1">resultados <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb12-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(Caracteristica <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"renda_per_capita"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb12-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(Grupo, Ano, Prevalencia) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb12-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pivot_wider</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names_from =</span> Ano, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values_from =</span> Prevalencia) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb12-5">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>),</span>
+<span id="cb12-6">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col.names =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Rendimento domiciliar per capita"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2013 (%)"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2019 (%)"</span>))</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Rendimento domiciliar per capita</th>
+<th style="text-align: right;">2013 (%)</th>
+<th style="text-align: right;">2019 (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Até 1/2 SM</td>
+<td style="text-align: right;">17,9</td>
+<td style="text-align: right;">24,1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1/2 até 1 SM</td>
+<td style="text-align: right;">20,4</td>
+<td style="text-align: right;">25,7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1 até 2 SM</td>
+<td style="text-align: right;">22,1</td>
+<td style="text-align: right;">27,6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2 até 3 SM</td>
+<td style="text-align: right;">22,4</td>
+<td style="text-align: right;">28,5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mais de 3 SM</td>
+<td style="text-align: right;">22,4</td>
+<td style="text-align: right;">23,2</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Em 2013, a obesidade era menor entre os mais pobres. Em 2019, os intervalos de todas as faixas de renda se sobrepõem, então não dá para apontar uma diferença por renda.</p>
+</section>
+</section>
+<section id="preparando-a-base-para-o-power-bi" class="level1">
+<h1>Preparando a base para o Power BI</h1>
+<p>O Power BI não calcula o plano amostral. Por isso, exporto as prevalências já estimadas, com os intervalos de confiança, em formato longo. No painel, <code>Caracteristica</code> vira um filtro e <code>Grupo</code>, o eixo do gráfico.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">write_csv</span>(resultados, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"pns_obesidade.csv"</span>)</span>
+<span id="cb13-2"></span>
+<span id="cb13-3">resultados <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb13-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">slice_head</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">4</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb13-5">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>))</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 7%">
+<col style="width: 21%">
+<col style="width: 18%">
+<col style="width: 17%">
+<col style="width: 17%">
+<col style="width: 17%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ano</th>
+<th style="text-align: left;">Caracteristica</th>
+<th style="text-align: left;">Grupo</th>
+<th style="text-align: right;">Prevalencia</th>
+<th style="text-align: right;">IC_inferior</th>
+<th style="text-align: right;">IC_superior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2013</td>
+<td style="text-align: left;">sexo</td>
+<td style="text-align: left;">Homens</td>
+<td style="text-align: right;">16,8</td>
+<td style="text-align: right;">16,0</td>
+<td style="text-align: right;">17,6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2013</td>
+<td style="text-align: left;">sexo</td>
+<td style="text-align: left;">Mulheres</td>
+<td style="text-align: right;">24,4</td>
+<td style="text-align: right;">23,6</td>
+<td style="text-align: right;">25,2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2013</td>
+<td style="text-align: left;">faixa_idade</td>
+<td style="text-align: left;">18 a 29 anos</td>
+<td style="text-align: right;">12,3</td>
+<td style="text-align: right;">11,3</td>
+<td style="text-align: right;">13,4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2013</td>
+<td style="text-align: left;">faixa_idade</td>
+<td style="text-align: left;">30 a 44 anos</td>
+<td style="text-align: right;">21,6</td>
+<td style="text-align: right;">20,7</td>
+<td style="text-align: right;">22,6</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="limites" class="level1">
+<h1>Limites</h1>
+<ul>
+<li>Os dados mostram <strong>quanto</strong> a obesidade cresceu, não <strong>por que</strong> cresceu.</li>
+<li>A amostra de 2019 é menor, o que alarga os intervalos e impede análises por estado.</li>
+<li>O IMC é um indicador populacional e não substitui uma avaliação clínica individual.</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>IBGE</category>
+  <category>r</category>
+  <category>PNS</category>
+  <category>saúde</category>
+  <category>amostragem complexa</category>
+  <category>Power BI</category>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-PNS.html</guid>
+  <pubDate>Sun, 27 Dec 2026 03:00:00 GMT</pubDate>
+</item>
+<item>
+  <title>Água tratada chegou a 94% dos municípios, mas recuou no Norte e no Nordeste</title>
+  <dc:creator>Wellington Santos Souza</dc:creator>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-agua-tratada.html</link>
+  <description><![CDATA[ 
+
+
+
+
+
+<section id="o-problema" class="level1">
+<h1>O problema</h1>
+<p>Em quantos municípios brasileiros a água distribuída passa por tratamento? E o avanço foi igual em todas as regiões?</p>
+<p>Desenvolvi a primeira versão deste projeto em junho de 2025, no contexto da <strong>Chamada Pública Especializada Pipa nº 32/2025</strong>, do Ipea. O código original está <a href="https://github.com/welli45/Chamada_P-blica_Especializada_Pipa_-_32-2025">neste repositório</a>. Aqui, refaço a análise e reviso o cálculo por região.</p>
+<p><strong>Principais resultados</strong></p>
+<ul>
+<li>A parcela de municípios com tratamento de água subiu de <strong>80,3%</strong> em 2000 para <strong>94,0%</strong> em 2017.</li>
+<li>Quase todo o avanço ocorreu até 2008. Entre 2008 e 2017, houve <strong>leve recuo</strong> no Norte e no Nordeste.</li>
+<li>Em 2017, o Sul chegava a 99,4% dos municípios, e o Norte, a 77,1%.</li>
+<li>Os menores percentuais eram os do <strong>Amazonas</strong> (43,5%) e do <strong>Pará</strong> (56,2%).</li>
+</ul>
+</section>
+<section id="coletando-os-dados" class="level1">
+<h1>Coletando os dados</h1>
+<p>Os números vêm da tabela 1364 do <strong>SIDRA</strong>, o banco de tabelas do IBGE. Em vez de baixar uma planilha à mão, consulto a API: basta rodar o código de novo para refazer a coleta.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(tidyverse)</span>
+<span id="cb1-2"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">library</span>(jsonlite)</span>
+<span id="cb1-3"></span>
+<span id="cb1-4">endereco <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(</span>
+<span id="cb1-5">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"https://apisidra.ibge.gov.br/values/t/1364"</span>,  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># tabela</span></span>
+<span id="cb1-6">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"/n1/all/n2/all/n3/all"</span>,                       <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Brasil, regiões e estados</span></span>
+<span id="cb1-7">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"/v/2598"</span>,                                     <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># número de municípios</span></span>
+<span id="cb1-8">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"/p/2000,2008,2017"</span>,                           <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># anos</span></span>
+<span id="cb1-9">  <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"/c11974/2113,2115"</span>                            <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># total e com tratamento</span></span>
+<span id="cb1-10">)</span>
+<span id="cb1-11"></span>
+<span id="cb1-12">bruto <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fromJSON</span>(endereco)</span></code></pre></div></div>
+</div>
+</section>
+<section id="organizando-a-base" class="level1">
+<h1>Organizando a base</h1>
+<p>A API devolve os nomes das colunas na primeira linha e os números como texto. Corrijo isso e calculo o percentual.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1">agua <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> bruto <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">slice</span>(<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">transmute</span>(</span>
+<span id="cb2-4">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">nivel =</span> NN,</span>
+<span id="cb2-5">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">local =</span> D1N,</span>
+<span id="cb2-6">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ano =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.integer</span>(D3N),</span>
+<span id="cb2-7">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">medida =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">if_else</span>(D4C <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2113"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"total"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"com_tratamento"</span>),</span>
+<span id="cb2-8">    <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">valor =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.numeric</span>(V)</span>
+<span id="cb2-9">  ) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-10">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pivot_wider</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names_from =</span> medida, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values_from =</span> valor) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb2-11">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">percentual =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">100</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> com_tratamento <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">/</span> total)</span>
+<span id="cb2-12"></span>
+<span id="cb2-13"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">stopifnot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">nrow</span>(agua) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">33</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3</span>, <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">anyNA</span>(agua))  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 33 locais em 3 anos</span></span></code></pre></div></div>
+</div>
+<p>A última linha é uma checagem: se faltar algum estado ou valor, o código para.</p>
+</section>
+<section id="o-brasil-avançou" class="level1">
+<h1>O Brasil avançou</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1">agua <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(local <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Brasil"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(ano, total, com_tratamento, percentual) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">ano =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">as.character</span>(ano),</span>
+<span id="cb3-5">         <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">across</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(total, com_tratamento), \(x) <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">format</span>(x, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">big.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"."</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>))) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb3-6">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">align =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"lrrr"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>),</span>
+<span id="cb3-7">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col.names =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Ano"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Municípios"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Com tratamento"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%"</span>))</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ano</th>
+<th style="text-align: right;">Municípios</th>
+<th style="text-align: right;">Com tratamento</th>
+<th style="text-align: right;">%</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">2000</td>
+<td style="text-align: right;">5.507</td>
+<td style="text-align: right;">4.420</td>
+<td style="text-align: right;">80,3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">2008</td>
+<td style="text-align: right;">5.564</td>
+<td style="text-align: right;">5.166</td>
+<td style="text-align: right;">92,8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2017</td>
+<td style="text-align: right;">5.570</td>
+<td style="text-align: right;">5.237</td>
+<td style="text-align: right;">94,0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Entre 2000 e 2017, mais de 800 municípios passaram a ter água tratada. Ainda assim, 333 seguiam sem tratamento em 2017.</p>
+</section>
+<section id="as-regiões-não-avançaram-juntas" class="level1">
+<h1>As regiões não avançaram juntas</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1">regioes <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> agua <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(nivel <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Grande Região"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">destaque =</span> local <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">%in%</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Norte"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Nordeste"</span>))</span>
+<span id="cb4-4"></span>
+<span id="cb4-5"><span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># afasta os rótulos do Sul, do Sudeste e do Centro-Oeste, que ficam muito próximos</span></span>
+<span id="cb4-6">rotulos <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">&lt;-</span> regioes <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(ano <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2017</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb4-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">altura =</span> percentual <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">case_match</span>(local, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Sul"</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Centro-Oeste"</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">~</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2.5</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.default =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>),</span>
+<span id="cb4-9">         <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">texto =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(local, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">" "</span>, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">format</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(percentual, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%"</span>))</span>
+<span id="cb4-10"></span>
+<span id="cb4-11"><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(regioes, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(ano, percentual, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">group =</span> local, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">colour =</span> destaque)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_line</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">linewidth =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_point</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-14">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">data =</span> rotulos, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> altura, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> texto), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hjust =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">nudge_x =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.4</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3.5</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-15">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_colour_manual</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"TRUE"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#C0504D"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"FALSE"</span> <span class="ot" style="color: #003B4F;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#7F8FA9"</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">guide =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"none"</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-16">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_continuous</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">breaks =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2000</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2008</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2017</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">limits =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2000</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2022</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-17">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_y_continuous</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">limits =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">40</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">103</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-18">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Norte e Nordeste recuaram entre 2008 e 2017"</span>,</span>
+<span id="cb4-19">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"% de municípios com tratamento de água"</span>,</span>
+<span id="cb4-20">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>,</span>
+<span id="cb4-21">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">caption =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Fonte: IBGE, SIDRA, tabela 1364. Elaboração própria."</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-22">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb4-23">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid.minor =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>())</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-agua-tratada_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" alt="Gráfico de linhas do percentual de municípios com tratamento de água por região em 2000, 2008 e 2017. O Norte sobe de 43,7% para 78% e recua para 77,1%; as demais regiões terminam acima de 90%." width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>O Norte deu o maior salto entre 2000 e 2008, mas parou por aí. No Nordeste, o percentual caiu de 91,0% para 90,0%. São diferenças pequenas, mas mostram que o avanço não é automático.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Por que não usar a média dos estados?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Na primeira versão, calculei o percentual da região como a média simples dos estados. Assim, um estado com 15 municípios pesa tanto quanto outro com mais de 100. Aqui uso o total de municípios da região, que é o cálculo do próprio IBGE.</p>
+</div>
+</div>
+</section>
+<section id="onde-estão-os-menores-percentuais" class="level1">
+<h1>Onde estão os menores percentuais</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1">agua <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(nivel <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Unidade da Federação"</span>, ano <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2017</span>, percentual <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">95</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb5-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">ggplot</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(percentual, <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">fct_reorder</span>(local, percentual, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">.desc =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">TRUE</span>))) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_col</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">fill =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"#1F4E79"</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">width =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.7</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">geom_text</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">aes</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">label =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">paste0</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">format</span>(<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">round</span>(percentual, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"%"</span>)),</span>
+<span id="cb5-6">            <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">hjust =</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.15</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">size =</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">3.5</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-7">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">scale_x_continuous</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">limits =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">105</span>)) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-8">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">labs</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">title =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Sete estados tinham menos de 95% dos municípios com tratamento"</span>,</span>
+<span id="cb5-9">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">subtitle =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Todos no Norte e no Nordeste, 2017"</span>,</span>
+<span id="cb5-10">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">x =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">y =</span> <span class="cn" style="color: #8f5902;
+background-color: null;
+font-style: inherit;">NULL</span>,</span>
+<span id="cb5-11">       <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">caption =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Fonte: IBGE, SIDRA, tabela 1364. Elaboração própria."</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-12">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme_minimal</span>() <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span></span>
+<span id="cb5-13">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">theme</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">axis.text.x =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>(), <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">panel.grid =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">element_blank</span>())</span></code></pre></div></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-agua-tratada_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" alt="Gráfico de barras dos estados com menos de 95% dos municípios com tratamento de água em 2017. O Amazonas tem o menor percentual, 43,5%." width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>A tabela mostra quem mais perdeu entre 2008 e 2017, em pontos percentuais:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1">agua <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-2">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">filter</span>(nivel <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Unidade da Federação"</span>, ano <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2008</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-3">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">select</span>(local, ano, percentual) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-4">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">pivot_wider</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">names_from =</span> ano, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">values_from =</span> percentual) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-5">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">mutate</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">variacao =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">2017</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span> <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span><span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">2008</span><span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">`</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-6">  <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">slice_min</span>(variacao, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">n =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">5</span>) <span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">|&gt;</span></span>
+<span id="cb6-7">  knitr<span class="sc" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">::</span><span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">kable</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">digits =</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>, <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">format.args =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">list</span>(<span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">decimal.mark =</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">","</span>),</span>
+<span id="cb6-8">               <span class="at" style="color: #657422;
+background-color: null;
+font-style: inherit;">col.names =</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">c</span>(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Estado"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2008 (%)"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"2017 (%)"</span>, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"Variação (p.p.)"</span>))</span></code></pre></div></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Estado</th>
+<th style="text-align: right;">2008 (%)</th>
+<th style="text-align: right;">2017 (%)</th>
+<th style="text-align: right;">Variação (p.p.)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Amazonas</td>
+<td style="text-align: right;">61,3</td>
+<td style="text-align: right;">43,5</td>
+<td style="text-align: right;">-17,7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rio Grande do Norte</td>
+<td style="text-align: right;">97,6</td>
+<td style="text-align: right;">89,2</td>
+<td style="text-align: right;">-8,4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Paraíba</td>
+<td style="text-align: right;">87,4</td>
+<td style="text-align: right;">81,2</td>
+<td style="text-align: right;">-6,3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Maranhão</td>
+<td style="text-align: right;">77,4</td>
+<td style="text-align: right;">72,4</td>
+<td style="text-align: right;">-5,1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Pará</td>
+<td style="text-align: right;">58,7</td>
+<td style="text-align: right;">56,2</td>
+<td style="text-align: right;">-2,5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="limites" class="level1">
+<h1>Limites</h1>
+<ul>
+<li>O indicador conta <strong>municípios</strong>, não pessoas. Um município com tratamento pode ter muitos moradores fora da rede.</li>
+<li>A tabela mostra <strong>se</strong> há tratamento, não a qualidade da água nem a parcela tratada.</li>
+<li>Os dados mais recentes desta tabela são de 2017.</li>
+<li>Os números mostram onde houve recuo, mas não explicam o motivo.</li>
+</ul>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
+  <category>IBGE</category>
+  <category>SIDRA</category>
+  <category>r</category>
+  <category>API</category>
+  <category>ETL</category>
+  <category>saneamento</category>
+  <category>políticas públicas</category>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/projeto-agua-tratada.html</guid>
+  <pubDate>Sun, 27 Dec 2026 03:00:00 GMT</pubDate>
+</item>
 <item>
   <title>ANOVA</title>
   <dc:creator>Wellington Santos Souza</dc:creator>
