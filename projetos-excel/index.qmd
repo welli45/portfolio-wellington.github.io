@@ -3,7 +3,7 @@ title: "Projetos desenvolvidos em Excel"
 subtitle: "Aqui você tem acesso aos projetos que desenvolvi em Excel"
 description: "O Excel é uma ferramenta de planilhas eletrônicas que permite a criação de gráficos, tabelas e cálculos. Aqui você tem acesso aos projetos que desenvolvi em Excel."
 comments: false
-margin-header: "[Welli45](https://github.com/welli45) © 2024 by [Wellington S.](https://github.com/welli45)"
+margin-header: "[Welli45](https://github.com/welli45) © 2026 by [Wellington S.](https://github.com/welli45)"
 toc: false
 listing:
   - id: posts

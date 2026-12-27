@@ -6,7 +6,7 @@ metadata-files:
   - _format.yml
 
 website:
-  title: "Portifólio de Dados"
+  title: "Portfólio de Dados"
 format:
   html:
     theme: dark

@@ -5,21 +5,21 @@
       xmlns:dc="http://purl.org/dc/elements/1.1/" 
       version="2.0">
 <channel>
-<title>Portifólio de Dados</title>
-<link>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/</link>
-<atom:link href="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/index.xml" rel="self" type="application/rss+xml"/>
+<title>Portfólio de Dados</title>
+<link>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/</link>
+<atom:link href="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/index.xml" rel="self" type="application/rss+xml"/>
 <description>O Python é uma linguagem de programação de alto nível utilizada em diferentes tipos de aplicações, como para o desenvolvimento web, em Machine Learning, no desenvolvimento de jogos e muito mais.[Fonte](https://blog.betrybe.com/python/)</description>
 <image>
-<url>https://welli45.github.io/portifolio-dados.github.io/images/profile.png</url>
-<title>Portifólio de Dados</title>
-<link>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/</link>
+<url>https://welli45.github.io/portfolio-wellington.github.io/images/profile.png</url>
+<title>Portfólio de Dados</title>
+<link>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/</link>
 </image>
 <generator>quarto-1.7.32</generator>
 <lastBuildDate>Thu, 12 Sep 2024 03:00:00 GMT</lastBuildDate>
 <item>
   <title>Análise exploratória de dados</title>
   <dc:creator>Wellington Santos Souza</dc:creator>
-  <link>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/introducao-pandas.html</link>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/introducao-pandas.html</link>
   <description><![CDATA[ 
 
 
@@ -27,7 +27,7 @@
 
 
 <p><em>Este artigo foi reescrito em Domingo, 08 de Setembro de 2024.</em></p>
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/images/03.pandas/pandas.svg" class="img-fluid" data-fig-title="Pandas" alt="Pandas"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/images/03.pandas/pandas.svg" class="img-fluid" data-fig-title="Pandas" alt="Pandas"></p>
 <section id="introdução" class="level1">
 <h1>Introdução</h1>
 <p>O pandas é uma ferramenta de análise e manipulação de dados de código aberto rápida, poderosa, flexível e fácil de usar, desenvolvida com base na linguagem de programação Python. Clique <a href="https://pandas.pydata.org/docs/index.html">aqui!</a> para acessar a documentação oficial do Pandas.</p>
@@ -1102,7 +1102,7 @@ dtype: int64</code></pre>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1125,7 +1125,7 @@ font-style: inherit;">'life_ladder'</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-22-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-22-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1192,7 +1192,7 @@ font-style: inherit;"># Set the size of the points</span></span>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-23-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-23-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1208,7 +1208,7 @@ font-style: inherit;">"life_ladder"</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-24-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-24-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1229,7 +1229,7 @@ font-style: inherit;">'life_ladder'</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-25-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-25-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1240,7 +1240,7 @@ font-style: inherit;">'life_ladder'</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-26-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/introducao-pandas_files/figure-html/cell-26-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1391,13 +1391,13 @@ font-style: inherit;">"negative_affect"</span>]</span>
 <a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
   <category>Pandas</category>
   <category>Python</category>
-  <guid>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/introducao-pandas.html</guid>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/introducao-pandas.html</guid>
   <pubDate>Thu, 12 Sep 2024 03:00:00 GMT</pubDate>
 </item>
 <item>
   <title>Derivadas usando Sympy e Numpy</title>
   <dc:creator>Wellington Santos Souza</dc:creator>
-  <link>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/Derivadas-Python.html</link>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/Derivadas-Python.html</link>
   <description><![CDATA[ 
 
 
@@ -1405,7 +1405,7 @@ font-style: inherit;">"negative_affect"</span>]</span>
 
 
 <p><em>Este artigo foi reescrito em Sexta, 23 de Agosto de 2024.</em></p>
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/images/02.calculo_python/derivadas.jpeg" class="img-fluid" data-fig-title="Derivadas Usando Python" alt="Python"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/images/02.calculo_python/derivadas.jpeg" class="img-fluid" data-fig-title="Derivadas Usando Python" alt="Python"></p>
 <section id="funções-usando-python" class="level3">
 <h3 class="anchored" data-anchor-id="funções-usando-python">Funções usando <code>Python</code></h3>
 <p>Para instalar as bibliotecas necessárias, use o comando: <code>!pip install sympy numpy</code></p>
@@ -1666,7 +1666,7 @@ font-style: inherit;">=</span>label2)</span>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2063,7 +2063,7 @@ font-style: inherit;">'numpy'</span>)</span>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2122,7 +2122,7 @@ font-style: inherit;"># plote a função e sua derivada</span></span>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-23-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-23-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2203,7 +2203,7 @@ font-style: inherit;">"f'(x) approximate"</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-26-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-26-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2279,7 +2279,7 @@ font-style: inherit;">"f'(x) approximate"</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-27-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-27-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2345,7 +2345,7 @@ font-style: inherit;">abs</span>(x_array_2), x_array_2))</span></code></pre></di
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-28-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/Derivadas-Python_files/figure-html/cell-28-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2360,13 +2360,13 @@ font-style: inherit;">abs</span>(x_array_2), x_array_2))</span></code></pre></di
 <a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
   <category>Derivadas</category>
   <category>Python</category>
-  <guid>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/Derivadas-Python.html</guid>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/Derivadas-Python.html</guid>
   <pubDate>Fri, 23 Aug 2024 03:00:00 GMT</pubDate>
 </item>
 <item>
   <title>COLETANDO DADOS DO SIDRA COM O PYTHON</title>
   <dc:creator>Wellington Santos Souza</dc:creator>
-  <link>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/projeto-sidrapy.html</link>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/projeto-sidrapy.html</link>
   <description><![CDATA[ 
 
 
@@ -2374,7 +2374,7 @@ font-style: inherit;">abs</span>(x_array_2), x_array_2))</span></code></pre></di
 
 
 <p><em>Este artigo foi reescrito em Segunda, 25 de Março de 2024.</em></p>
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/images/01.sidrar/sidra.png" class="img-fluid" data-fig-title="Acessando dados disponíveis no SIDRA IBGE com o pacote sidrar" alt="SIDRAr"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/images/01.sidrar/sidra.png" class="img-fluid" data-fig-title="Acessando dados disponíveis no SIDRA IBGE com o pacote sidrar" alt="SIDRAr"></p>
 <p>COLETANDO DADOS DO SIDRA COM O PYTHON</p>
 <p>O primeiro passo será instalar a biblioteca sidrapy, se estiver usando o VSCode pode digitar o código <code>pip install sidrapy</code> no termianl que você irá instalar a biblioteca usada para fazer o download dos dados.</p>
 <p>O segundo passo será importar essa biblioteca para isso faça;</p>
@@ -2678,12 +2678,12 @@ font-style: inherit;">float</span>)</span>
 <a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
   <category>sidrapy</category>
   <category>Python</category>
-  <guid>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/projeto-sidrapy.html</guid>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/projeto-sidrapy.html</guid>
   <pubDate>Mon, 12 Feb 2024 03:00:00 GMT</pubDate>
 </item>
 <item>
   <title>Otimização usando Gradient Descent em duas variáveis usando Python</title>
-  <link>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables.html</link>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables.html</link>
   <description><![CDATA[ 
 
 
@@ -2757,7 +2757,7 @@ font-style: inherit;">28</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-3-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-3-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -2996,7 +2996,7 @@ font-style: inherit;">28</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -3043,7 +3043,7 @@ font-style: inherit;">21</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-7-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-7-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -3184,7 +3184,7 @@ font-style: inherit;">21</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -3258,7 +3258,7 @@ font-style: inherit;">28</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-11-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-11-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -3497,7 +3497,7 @@ font-style: inherit;">28</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -3544,7 +3544,7 @@ font-style: inherit;">21</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-15-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-15-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -3685,7 +3685,7 @@ font-style: inherit;">21</span>})</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-17-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables_files/figure-html/cell-17-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -3712,12 +3712,12 @@ font-style: inherit;">21</span>})</span></code></pre></div>
 </section>
 
 <a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
-  <guid>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradien-descent-2-variables.html</guid>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradien-descent-2-variables.html</guid>
   <pubDate>Tue, 19 Aug 2025 21:03:33 GMT</pubDate>
 </item>
 <item>
   <title>Otimização usando Gradient Descent em uma variável Usando Python</title>
-  <link>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent.html</link>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent.html</link>
   <description><![CDATA[ 
 
 
@@ -3725,7 +3725,7 @@ font-style: inherit;">21</span>})</span></code></pre></div>
 
 
 <p>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</p>
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/Vida-Academica/images/calculo/07-gradiente-descida.png" class="img-fluid" data-fig-title="Capa" alt="Capa"> Para entendermos como otimizar funções usando <strong>Gradient Descent,</strong> vamos começar com uma exemplo simples: funções de uma única variável.</p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/Vida-Academica/images/calculo/07-gradiente-descida.png" class="img-fluid" data-fig-title="Capa" alt="Capa"> Para entendermos como otimizar funções usando <strong>Gradient Descent,</strong> vamos começar com uma exemplo simples: funções de uma única variável.</p>
 <p>Para isso vamos utilizar os pacotes <code>numpy</code> e <code>matplotlib</code>.</p>
 <div id="9a8031c1" class="cell" data-execution_count="1">
 <details class="code-fold">
@@ -3805,7 +3805,7 @@ font-style: inherit;">0.0</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -4044,7 +4044,7 @@ font-style: inherit;">9.5</span>])</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -4074,7 +4074,7 @@ font-style: inherit;">6</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -4213,7 +4213,7 @@ font-style: inherit;">0.5</span>])</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -4222,7 +4222,7 @@ font-style: inherit;">0.5</span>])</span></code></pre></div>
 <section id="section" class="level2">
 <h2 class="anchored" data-anchor-id="section">=======</h2>
 <p>title: “Otimização usando Gradient Descent em uma variável Usando Python” image: ../../Vida-Academica/images/calculo/07-gradiente-descida.png description: “Anotações do módulo 2 do curso de Cálculo para aprendizado de máquina e ciência de dados” author: “Wellington Santos Souza” date: “2024-08-04” format: html: code-fold: true code-copy: true code-tools: true categories: [“curso”, “coursera”, “Algebra Linear”, “calculo”, “Machine Learning”, “Data Science”, “Deep Learning”, “Python”, “R”, “Algebra Linear”] —</p>
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/Vida-Academica/images/calculo/07-gradiente-descida.png" class="img-fluid" data-fig-title="Capa" alt="Capa"> Para entendermos como otimizar funções usando <strong>Gradient Descent,</strong> vamos começar com uma exemplo simples: funções de uma única variável.</p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/Vida-Academica/images/calculo/07-gradiente-descida.png" class="img-fluid" data-fig-title="Capa" alt="Capa"> Para entendermos como otimizar funções usando <strong>Gradient Descent,</strong> vamos começar com uma exemplo simples: funções de uma única variável.</p>
 <p>Para isso vamos utilizar os pacotes <code>numpy</code> e <code>matplotlib</code>.</p>
 <div id="d653e608" class="cell" data-execution_count="10">
 <details class="code-fold">
@@ -4302,7 +4302,7 @@ font-style: inherit;">0.0</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -4541,7 +4541,7 @@ font-style: inherit;">9.5</span>])</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -4571,7 +4571,7 @@ font-style: inherit;">6</span>)</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-17-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-17-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -4710,7 +4710,7 @@ font-style: inherit;">0.5</span>])</span></code></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-19-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent_files/figure-html/cell-19-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -4738,7 +4738,7 @@ font-style: inherit;">0.5</span>])</span></code></pre></div>
 </section>
 
 <a onclick="window.scrollTo(0, 0); return false;" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a> ]]></description>
-  <guid>https://welli45.github.io/portifolio-dados.github.io/projetos-Python/posts/gradiente-descent.html</guid>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-Python/posts/gradiente-descent.html</guid>
   <pubDate>Tue, 19 Aug 2025 21:03:33 GMT</pubDate>
 </item>
 </channel>

@@ -3,7 +3,7 @@ title: "Projetos desenvolvidos em SQL"
 subtitle: "Aqui você tem acesso aos projetos que desenvolvi em SQL"
 description: "O SQL é uma linguagem utilizada para manipular e consultar bancos de dados relacionais. Aqui você tem acesso aos projetos que desenvolvi em SQL."
 comments: false
-margin-header: "[Welli45](https://github.com/welli45) © 2024 by [Wellington S.](https://github.com/welli45)"
+margin-header: "[Welli45](https://github.com/welli45) © 2026 by [Wellington S.](https://github.com/welli45)"
 toc: false
 listing:
   - id: posts

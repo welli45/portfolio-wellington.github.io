@@ -3,7 +3,7 @@ title: "Projetos desenvolvidos na liguagem de programação e estatística R"
 subtitle: "Aqui você tem acesso aos projetos que desenvolvi em R e Rstudio"
 description: "R é uma linguagem versátil, desenvolvida por dois pesquisadores do departamento de Estatística da Universidade Auckland, na Nova Zelândia. Ela surgiu a partir da necessidade de um programa que auxiliasse na manipulação, análise e visualização de dados. [Fonte](https://blog.betrybe.com/linguagem-de-programacao/linguagem-r-tudo-sobre/)"
 comments: false
-margin-header: "[Welli45](https://github.com/welli45) © 2024 by [Wellington S.](https://github.com/welli45)"
+margin-header: "[Welli45](https://github.com/welli45) © 2026 by [Wellington S.](https://github.com/welli45)"
 toc: false
 listing:
   - id: posts

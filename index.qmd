@@ -1,5 +1,5 @@
 ---
-title: "Portifólio de Dados"
+title: "Portfólio de Dados"
 comments: False
 format:
   html:
@@ -48,17 +48,19 @@ back-to-top-navigation: false
 
 ::::{#about-welli45}
 
-Sou uma pessoa curiosa e apaixonada por tecnologia, música e ciência. Acredito que a Sociologia, com seus métodos científicos, aliada à programação e análise de dados, pode ser uma ferramenta poderosa para resolver problemas dentro das organizações e melhorar a vida das pessoas.
+Sou Wellington Santos Souza, sociólogo e analista de dados/BI. Transformo dados em decisão, do dado bruto ao painel que o gestor usa, com SQL, Python, R e Power BI.
+
+Sou mestre e doutorando em Sociologia pela UFMG e já trabalhei com dados no Governo de Minas, no Ipea e em organizações de pesquisa e avaliação de projetos sociais. Acredito que a Sociologia, com seus métodos científicos, aliada à programação e à análise de dados, ajuda a resolver problemas nas organizações e a melhorar a vida das pessoas.
 
 Para mais informações sobre mim clique [aqui](about.qmd).
 
-Sinta-se à vontade para entrar em contato comigo através de um dos botões abaixo!
+Sinta-se à vontade para entrar em contato comigo por um dos botões abaixo!
 :::
 
 :::::{.grid}
 ::::{.g-col-12 .g-col-md-6}
 ## Projetos em R
-Clique [aqui](projetos-R/index.qmd) para acesar meus projetos em R.
+Clique [aqui](projetos-R/index.qmd) para acessar meus projetos em R.
 
 :::{#landing-posts}
 :::
@@ -67,7 +69,7 @@ Clique [aqui](projetos-R/index.qmd) para acesar meus projetos em R.
 ::::{.g-col-12 .g-col-md-6}
 ## Projetos em Power BI
 
-Clique [aqui](projetos-PBI/index.qmd) para acessar meus meu projetos em Power BI
+Clique [aqui](projetos-PBI/index.qmd) para acessar meus projetos em Power BI.
 
 :::{#landing-apps}
 :::
@@ -75,4 +77,4 @@ Clique [aqui](projetos-PBI/index.qmd) para acessar meus meu projetos em Power BI
 :::::
 
 
-O intuito deste Portifólio é compartilhar conhecimento e experiências, e também para que eu possa ter um registro de tudo que venho aprendendo. Espero que você encontre algo útil por aqui. Seja bem-vindo (a)!
+O intuito deste Portfólio é compartilhar conhecimento e experiências, e também para que eu possa ter um registro de tudo que venho aprendendo. Espero que você encontre algo útil por aqui. Seja bem-vindo (a)!

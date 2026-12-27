@@ -5,21 +5,21 @@
       xmlns:dc="http://purl.org/dc/elements/1.1/" 
       version="2.0">
 <channel>
-<title>Portifólio de Dados</title>
-<link>https://welli45.github.io/portifolio-dados.github.io/projetos-SQL/</link>
-<atom:link href="https://welli45.github.io/portifolio-dados.github.io/projetos-SQL/index.xml" rel="self" type="application/rss+xml"/>
+<title>Portfólio de Dados</title>
+<link>https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/</link>
+<atom:link href="https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/index.xml" rel="self" type="application/rss+xml"/>
 <description>O SQL é uma linguagem utilizada para manipular e consultar bancos de dados relacionais. Aqui você tem acesso aos projetos que desenvolvi em SQL.</description>
 <image>
-<url>https://welli45.github.io/portifolio-dados.github.io/images/profile.png</url>
-<title>Portifólio de Dados</title>
-<link>https://welli45.github.io/portifolio-dados.github.io/projetos-SQL/</link>
+<url>https://welli45.github.io/portfolio-wellington.github.io/images/profile.png</url>
+<title>Portfólio de Dados</title>
+<link>https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/</link>
 </image>
 <generator>quarto-1.7.32</generator>
 <lastBuildDate>Fri, 29 Nov 2024 03:00:00 GMT</lastBuildDate>
 <item>
   <title>Consultas Básicas em SQL</title>
   <dc:creator>Wellington Santos Souza</dc:creator>
-  <link>https://welli45.github.io/portifolio-dados.github.io/projetos-SQL/posts/01-consultas-basicas.html</link>
+  <link>https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/posts/01-consultas-basicas.html</link>
   <description><![CDATA[ 
 
 
@@ -27,7 +27,7 @@
 
 
 <p><em>Este artigo foi reescrito em Sexta, 29 de novembro de 2024.</em></p>
-<p><img src="https://welli45.github.io/portifolio-dados.github.io/projetos-SQL/images/sql_01.png" class="img-fluid" style="width:50.0%" alt="Gráfico"></p>
+<p><img src="https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/images/sql_01.png" class="img-fluid" style="width:50.0%" alt="Gráfico"></p>
 <section id="introdução" class="level1">
 <h1>Introdução</h1>
 <p>SQL (Structured Query Language) é uma linguagem de consulta estruturada usada para interagir com bancos de dados relacionais. SQL é uma linguagem padrão para acessar e manipular bancos de dados.</p>
@@ -813,7 +813,7 @@ font-style: inherit;">DESC</span>;</span></code></pre></div>
   <category>SQL</category>
   <category>Banco de Dados</category>
   <category>Tutorial</category>
-  <guid>https://welli45.github.io/portifolio-dados.github.io/projetos-SQL/posts/01-consultas-basicas.html</guid>
+  <guid>https://welli45.github.io/portfolio-wellington.github.io/projetos-SQL/posts/01-consultas-basicas.html</guid>
   <pubDate>Fri, 29 Nov 2024 03:00:00 GMT</pubDate>
 </item>
 </channel>

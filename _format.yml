@@ -9,6 +9,6 @@ format:
       html:
         link-external-icon: true
         link-external-newwindow: true
-        link-external-filter: 'https://welli45.github.io/portifolio/'
+        link-external-filter: 'https://welli45.github.io/portfolio-wellington.github.io/'
         linkcolor: rebeccapurple
         callout-appearance: simple

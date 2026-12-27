@@ -1,7 +1,7 @@
 website:
-  title: "Portifólio de Dados"
-  site-url: https://welli45.github.io/portifolio-dados.github.io/
-  description: "Portifólio de Wellington S. Souza!"
+  title: "Portfólio de Dados"
+  site-url: https://welli45.github.io/portfolio-wellington.github.io/
+  description: "Portfólio de Wellington S. Souza!"
   favicon: bar-chart-line.svg
   image: images/profile.png
   back-to-top-navigation: true
@@ -38,11 +38,11 @@ website:
         href: Vida-Academica/index.qmd
     tools:
       - icon: code-slash
-        href: https://welli45.github.io/portifolio-dados.github.io/
+        href: https://welli45.github.io/portfolio-wellington.github.io/
       - icon: rss
         href: projetos-PBI/index.xml
   page-footer:
-    left: "[Portifólio de Wellington S. Souza](https://welli45.github.io/portifolio-dados.github.io/)"
+    left: "[Portfólio de Wellington S. Souza](https://welli45.github.io/portfolio-wellington.github.io/)"
     center:
     - icon: twitter
       text: "Twitter"
@@ -62,13 +62,13 @@ website:
     - icon: envelope
       text: "Email"
       href: mailto:wellingtonstssza@gmail.com
-    right: "© 2024 Wellington S. Souza"
+    right: "© 2026 Wellington S. Souza"
   twitter-card:
-    title: "Portifólio // Wellington S. Souza"
-    description: "Bem vindo (a) ao meu portifólio!"
+    title: "Portfólio // Wellington S. Souza"
+    description: "Bem vindo (a) ao meu portfólio!"
     image: cover.png
     card-style: summary_large_image
     creator: "@welli45"
     site: "@welli45"
   open-graph:
-    description: "Portifólio // Wellington S. Souza"
+    description: "Portfólio // Wellington S. Souza"

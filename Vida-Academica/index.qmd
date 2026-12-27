@@ -1,9 +1,9 @@
 ---
-title: 'Estuos e Projetos Acadêmicos'
+title: 'Estudos e Projetos Acadêmicos'
 subtitle: "Nessa página você pode acompanhar meus trabalhos acadêmicos na área de sociologia, bem como anotações sobre cursos que venho fazendo, demais informações sobre minha trajetória profissional e acadêmica como estudante de Sociologia na UFMG."
 description: "Estudos"
 comments: false
-margin-header: "[Welli45](https://github.com/welli45) © 2024 by [Wellington S.](https://github.com/welli45)"
+margin-header: "[Welli45](https://github.com/welli45) © 2026 by [Wellington S.](https://github.com/welli45)"
 toc: false
 listing:
   - id: posts
