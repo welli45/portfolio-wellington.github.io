@@ -1,0 +1,267 @@
+---
+title: "Mães negras têm menos pré-natal, mesmo com a mesma escolaridade: testando Hasenbalg com o DataSUS"
+subtitle: "Raça, classe e território em 7 milhões de nascimentos, com R"
+description: "A desigualdade racial é só desigualdade de classe? Um teste da tese de Carlos Hasenbalg com os registros de nascimento de 2023 a 2025"
+author: "Wellington Santos Souza"
+date: "2026-12-27"
+format:
+  html:
+    code-fold: true
+    code-summary: "Ver o código"
+execute:
+  freeze: true
+  message: false
+  warning: false
+categories: [DataSUS, SINASC, r, sociologia, Hasenbalg, desigualdade racial, saúde pública]
+---
+
+# O problema
+
+Um argumento antigo diz que, no Brasil, a desigualdade racial seria apenas desigualdade de classe: pessoas negras teriam piores condições porque são mais pobres, e não por serem negras.
+
+O sociólogo **Carlos Hasenbalg** contestou essa ideia em *Discriminação e desigualdades raciais no Brasil* (1979). Para ele, a raça pesa por si só na distribuição de oportunidades, e a desvantagem persiste entre pessoas de posição social parecida.
+
+Se ele estiver certo, a diferença deve aparecer também na saúde. A pergunta deste post é:
+
+> Entre mães com a **mesma escolaridade**, as negras têm menos acesso ao pré-natal do que as brancas?
+
+**Principais resultados**
+
+-   De 2023 a 2025, 84,8% das mães brancas tiveram 7 ou mais consultas de pré-natal. Entre as negras, foram 76,6%.
+-   A diferença aparece em **todos os níveis de escolaridade**.
+-   Entre mães da mesma escolaridade **e do mesmo município**, ela cai de 8,2 para 1,7 ponto percentual, mas **não desaparece**.
+-   Boa parte da desigualdade passa, portanto, pelo **território**: onde as mães negras vivem.
+-   A distância diminuiu desde 2013.
+
+# Os dados
+
+Uso o **Sistema de Informações sobre Nascidos Vivos (SINASC)**, do DataSUS, que registra cada nascimento do país. O indicador é a proporção de nascidos vivos cujas mães fizeram **7 ou mais consultas**, a faixa mais alta que o sistema publica.
+
+Como em outras pesquisas, "negras" reúne as categorias preta e parda. A escolaridade, medida em anos de estudo, serve como indicador de classe.
+
+O TabNet não tem API oficial. A função abaixo envia o formulário da página, e o resultado fica salvo em um arquivo, para não repetir a coleta.
+
+```{r}
+library(tidyverse)
+library(curl)
+library(xml2)
+
+codificar <- function(texto) {
+  bytes <- iconv(texto, "UTF-8", "latin1", toRaw = TRUE)[[1]]
+  paste0("%", toupper(as.character(bytes)), collapse = "")
+}
+
+# nascimentos por cor/raça, para um nível de escolaridade e uma faixa de consultas
+consultar_sinasc <- function(linha, anos, escolaridade, consultas = NULL) {
+  campos <- c(
+    Linha = linha, Coluna = "Cor/raça", Incremento = "Nascim_p/resid.mãe",
+    setNames(sprintf("nvbr%02d.dbf", anos %% 100), rep("Arquivos", length(anos))),
+    "SInstrução_da_mãe" = escolaridade,
+    if (!is.null(consultas)) c("SConsult_pré-natal" = consultas),
+    formato = "prn", mostre = "Mostra"
+  )
+  corpo <- paste(map_chr(names(campos), codificar), map_chr(campos, codificar),
+                 sep = "=", collapse = "&")
+  resposta <- curl_fetch_memory(
+    "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sinasc/cnv/nvbr.def",
+    new_handle(postfields = corpo, timeout = 120)
+  )
+  linhas <- rawToChar(resposta$content) |>
+    iconv("latin1", "UTF-8") |>
+    str_split_1("\r?\n") |>
+    str_subset('^"')
+  tabela <- read_delim(I(linhas), delim = ";", na = "-", show_col_types = FALSE)
+  nomes <- map_chr(names(tabela), \(n) xml_text(read_html(paste0("<p>", n, "</p>"))))
+  tabela |>
+    set_names(c("categoria", nomes[-1])) |>
+    filter(categoria != "Total") |>
+    mutate(across(-categoria, \(x) replace_na(as.numeric(x), 0))) |>
+    transmute(categoria, branca = Branca, negra = Preta + Parda)
+}
+
+# total de nascimentos, com 7+ consultas (código 5) e com consultas ignoradas (código 6)
+coletar <- function(linha, anos, escolaridade) {
+  list(total = NULL, sete_ou_mais = "5", ignorado = "6") |>
+    map(\(k) consultar_sinasc(linha, anos, escolaridade, k)) |>
+    list_rbind(names_to = "medida") |>
+    pivot_longer(c(branca, negra), names_to = "cor", values_to = "n") |>
+    pivot_wider(names_from = medida, values_from = n, values_fill = 0) |>
+    mutate(escolaridade = escolaridade, informados = total - ignorado) |>
+    select(categoria, escolaridade, cor, sete_ou_mais, informados)
+}
+```
+
+```{r}
+arquivo <- "prenatal_municipio.csv"
+if (!file.exists(arquivo)) {
+  map(as.character(1:5), \(e) coletar("Município", 2023:2025, e)) |>
+    list_rbind() |>
+    write_csv(arquivo)
+}
+
+arquivo_serie <- "prenatal_serie.csv"
+if (!file.exists(arquivo_serie)) {
+  coletar("Ano_do_nascimento", 2013:2025, "4") |> write_csv(arquivo_serie)
+}
+
+niveis <- c("Nenhuma", "1 a 3 anos", "4 a 7 anos", "8 a 11 anos", "12 anos ou mais")
+nascimentos <- read_csv(arquivo, show_col_types = FALSE) |>
+  mutate(escolaridade = factor(escolaridade, levels = 1:5, labels = niveis))
+
+format(sum(nascimentos$informados), big.mark = ".", decimal.mark = ",")
+```
+
+São 7,1 milhões de nascimentos de mães brancas e negras, com escolaridade e número de consultas informados.
+
+# A mesma escolaridade, resultados diferentes
+
+```{r}
+por_escolaridade <- nascimentos |>
+  summarise(prop = 100 * sum(sete_ou_mais) / sum(informados), .by = c(escolaridade, cor))
+```
+
+```{r}
+#| fig-alt: "Percentual de mães com 7 ou mais consultas de pré-natal por escolaridade. Em todos os cinco níveis, as mães brancas têm percentual maior do que as negras."
+#| fig-width: 8
+largo <- por_escolaridade |> pivot_wider(names_from = cor, values_from = prop)
+br <- function(x) format(round(x, 1), nsmall = 1, decimal.mark = ",")
+
+ggplot(largo, aes(y = escolaridade)) +
+  geom_segment(aes(x = negra, xend = branca, yend = escolaridade),
+               colour = "grey75", linewidth = 1.5) +
+  geom_point(aes(x = negra, colour = "Mães negras"), size = 4) +
+  geom_point(aes(x = branca, colour = "Mães brancas"), size = 4) +
+  geom_text(aes(x = negra, label = br(negra)), hjust = 1.4, size = 3.5) +
+  geom_text(aes(x = branca, label = br(branca)), hjust = -0.4, size = 3.5) +
+  scale_colour_manual(values = c("Mães negras" = "#C0504D", "Mães brancas" = "#1F4E79")) +
+  scale_x_continuous(limits = c(48, 95)) +
+  labs(title = "A diferença existe em todos os níveis de escolaridade",
+       subtitle = "% com 7 ou mais consultas de pré-natal, 2023 a 2025",
+       x = NULL, y = "Escolaridade da mãe", colour = NULL,
+       caption = "Fonte: DataSUS/SINASC. Elaboração própria.") +
+  theme_minimal() +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+```
+
+Nos dois grupos, as mães com 8 anos de estudo ou mais têm mais consultas. Mas a escolaridade não elimina a diferença. Mesmo com 12 anos ou mais de estudo, as mães negras ficam 4,3 pontos abaixo das brancas.
+
+É o que a tese de Hasenbalg prevê.
+
+# E se for só o lugar onde moram?
+
+Há uma objeção importante. A proporção de pessoas negras é maior no Norte e no Nordeste, onde a oferta de serviços pode ser menor. A diferença poderia ser regional, e não racial.
+
+Para testar, comparo mães negras e brancas **do mesmo município e com a mesma escolaridade**. Depois, tiro a média dessas diferenças, com peso maior para os grupos que têm mais nascimentos (método de Mantel-Haenszel).
+
+```{r}
+diferenca_ajustada <- function(dados, ...) {
+  grupos <- dados |>
+    summarise(s = sum(sete_ou_mais), n = sum(informados), .by = c(cor, ...)) |>
+    pivot_wider(names_from = cor, values_from = c(s, n), values_fill = 0) |>
+    filter(n_branca > 0, n_negra > 0) |>
+    mutate(peso = n_branca * n_negra / (n_branca + n_negra),
+           dif = s_branca / n_branca - s_negra / n_negra)
+  100 * weighted.mean(grupos$dif, grupos$peso)
+}
+
+comparacoes <- tribble(
+  ~comparacao, ~diferenca,
+  "Todas as mães", diferenca_ajustada(nascimentos),
+  "Mesma escolaridade", diferenca_ajustada(nascimentos, escolaridade),
+  "Mesmo município", diferenca_ajustada(nascimentos, categoria),
+  "Mesma escolaridade\ne mesmo município", diferenca_ajustada(nascimentos, escolaridade, categoria)
+)
+```
+
+```{r}
+#| fig-alt: "Diferença entre mães brancas e negras em pontos percentuais: 8,2 entre todas; 5,7 na mesma escolaridade; 4,0 no mesmo município; 1,7 na mesma escolaridade e no mesmo município."
+#| fig-width: 8
+#| fig-height: 3.5
+comparacoes |>
+  mutate(comparacao = fct_rev(fct_inorder(comparacao))) |>
+  ggplot(aes(diferenca, comparacao)) +
+  geom_col(fill = "#1F4E79", width = 0.65) +
+  geom_text(aes(label = br(diferenca)), hjust = -0.3, size = 4) +
+  scale_x_continuous(limits = c(0, 9)) +
+  labs(title = "A diferença encolhe, mas não some",
+       subtitle = "Vantagem das mães brancas em 7 ou mais consultas, em pontos percentuais",
+       x = NULL, y = NULL,
+       caption = "Fonte: DataSUS/SINASC, 2023 a 2025. Elaboração própria.") +
+  theme_minimal() +
+  theme(axis.text.x = element_blank(), panel.grid = element_blank())
+```
+
+```{r}
+# intervalo de 95%, sorteando municípios com reposição (bootstrap)
+celulas <- nascimentos |>
+  pivot_wider(names_from = cor, values_from = c(sete_ou_mais, informados), values_fill = 0) |>
+  filter(informados_branca > 0, informados_negra > 0) |>
+  mutate(peso = informados_branca * informados_negra / (informados_branca + informados_negra),
+         soma = peso * (sete_ou_mais_branca / informados_branca -
+                          sete_ou_mais_negra / informados_negra)) |>
+  summarise(peso = sum(peso), soma = sum(soma), .by = categoria)
+
+set.seed(2026)
+sorteios <- replicate(2000, {
+  i <- sample(nrow(celulas), replace = TRUE)
+  100 * sum(celulas$soma[i]) / sum(celulas$peso[i])
+})
+cat("Diferença ajustada:", br(100 * sum(celulas$soma) / sum(celulas$peso)),
+    "ponto | IC 95%:", paste(br(quantile(sorteios, c(0.025, 0.975))), collapse = " a "))
+```
+
+Dois resultados saem daqui:
+
+1.  **A diferença racial permanece.** Mesmo entre mães da mesma cidade e com a mesma escolaridade, as brancas têm vantagem. A diferença é pequena, mas consistente.
+2.  **O território pesa muito.** Comparar mães do mesmo município reduz mais a diferença do que comparar mães de mesma escolaridade.
+
+O segundo ponto não enfraquece Hasenbalg. Ele próprio via na **distribuição desigual de brancos e negros pelo território** um dos mecanismos da desigualdade racial. O lugar onde se vive também é resultado dessa história.
+
+# A distância está diminuindo
+
+Acompanho o grupo mais numeroso, o das mães com 8 a 11 anos de estudo:
+
+```{r}
+serie <- read_csv(arquivo_serie, show_col_types = FALSE) |>
+  mutate(ano = as.integer(categoria), prop = 100 * sete_ou_mais / informados,
+         grupo = if_else(cor == "branca", "Mães brancas", "Mães negras"))
+```
+
+```{r}
+#| fig-alt: "Percentual com 7 ou mais consultas entre mães com 8 a 11 anos de estudo, de 2013 a 2025. Sobe de 74,3% para 83,6% entre brancas e de 59,4% para 78,1% entre negras."
+#| fig-width: 8
+ggplot(serie, aes(ano, prop, colour = grupo)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 1.8) +
+  geom_text(data = filter(serie, ano %in% range(ano)), aes(label = br(prop)),
+            vjust = -1, size = 3.5, show.legend = FALSE) +
+  scale_colour_manual(values = c("Mães negras" = "#C0504D", "Mães brancas" = "#1F4E79")) +
+  scale_x_continuous(breaks = seq(2013, 2025, 2)) +
+  scale_y_continuous(limits = c(55, 90)) +
+  labs(title = "O pré-natal avançou mais entre as mães negras",
+       subtitle = "% com 7 ou mais consultas, mães com 8 a 11 anos de estudo",
+       x = NULL, y = NULL, colour = NULL,
+       caption = "Fonte: DataSUS/SINASC. Elaboração própria.") +
+  theme_minimal() +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+```
+
+Em 2013, a distância era de 14,9 pontos. Em 2025, foi de 5,5. A desigualdade persiste, mas não é imutável.
+
+# O que os dados dizem sobre a tese
+
+Os dados são **compatíveis** com Hasenbalg: a desigualdade racial não se reduz à escolaridade. Mostram também que o território é parte central do problema. Para a política pública, isso sugere agir em duas frentes: ampliar a oferta onde ela falta e olhar para as diferenças **dentro** de cada município.
+
+# Limites
+
+-   A escolaridade é só uma parte da classe social. O SINASC não informa renda, e a diferença restante pode refletir em parte o que não foi medido.
+-   A comparação não considera a idade da mãe, o número de filhos nem o uso da rede privada.
+-   Dentro de um município, ainda há diferenças entre bairros que os dados não mostram.
+-   O indicador conta consultas, não a qualidade do atendimento.
+-   São associações. Os dados mostram **onde** está a desigualdade, não provam por qual mecanismo ela ocorre.
+
+# Referências
+
+HASENBALG, Carlos. *Discriminação e desigualdades raciais no Brasil*. Rio de Janeiro: Graal, 1979.
+
+BRASIL. Ministério da Saúde. DataSUS. [Sistema de Informações sobre Nascidos Vivos (SINASC)](http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sinasc/cnv/nvbr.def). Dados finais até 2025.
