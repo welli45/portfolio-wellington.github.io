@@ -1,6 +1,6 @@
 ---
 title: "Módulo 4: Determinantes e Autovetores"
-image: ../../Vida-Academica/images/algebra/algebra/04-sem.png
+image: ../../Vida-Academica/images/algebra/determinante.png
 description: "Anotações do módulo 1 do curso de Álgebra linear para aprendizado de máquina e ciência de dados"
 author: "Wellington Santos Souza"
 date: "2024-08-04"
@@ -14,13 +14,13 @@ Para uma matriz não singular, a sua transformação linear envia para um parale
 
 Para as singulares, cobre um segmento de reta ou um ponto.
 
-![](../images/algebra/algebra/rank.png)
+![](../images/algebra/rank.png)
 
 ## Determinante de uma matriz como área
 
 O determinante de uma matriz é a área após a transformação linear. 
 
-![](../images/algebra/algebra/determinante.png)
+![](../images/algebra/determinante.png)
 
 ## Determinante de um produto
 

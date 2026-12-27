@@ -1,6 +1,6 @@
 ---
 title: "Módulo 3: Vetores e transformações lineares"
-image: ../../Vida-Academica/images/algebra/algebra/03-sem.png
+image: ../../Vida-Academica/images/algebra/03-sem.png
 description: "Anotações do módulo 2 do curso de Álgebra linear para aprendizado de máquina e ciência de dados"
 author: "Wellington Santos Souza"
 date: "2024-08-15"
@@ -118,7 +118,7 @@ $$
 
 ## Produto de pontos geométricos
 
-![](../images/algebra/algebra/004.png)
+![](../images/algebra/004.png)
 
 ![](../images/algebra/001.png)
 

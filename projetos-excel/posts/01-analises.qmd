@@ -36,7 +36,7 @@ Neste tutorial, vamos mostrar como realizar uma análise descritiva de dados usa
 ![](../posts/01-analise/01.png)
 
 
-A coluna A contém os meses, a coluna B contém os produtos, a coluna C as categorias, a coluna D as regiões, a coluna E as regiões a coluna F os custos, a coluna G o lucro em porcentagem, onde precisamos resolver um poblema relacionado à forma como os valores estão tipados e a coluna H com o número de clientes atendidos. Esses dados são fictícios e foram criados para este tutorial. O código R usado para criar esses dados podem ser encontrados [aqui](xxx). 
+A coluna A contém os meses, a coluna B contém os produtos, a coluna C as categorias, a coluna D as regiões, a coluna E as regiões a coluna F os custos, a coluna G o lucro em porcentagem, onde precisamos resolver um poblema relacionado à forma como os valores estão tipados e a coluna H com o número de clientes atendidos. Esses dados são fictícios e foram criados para este tutorial. O código R usado para criar esses dados podem ser encontrados [aqui](https://github.com/welli45/portfolio-wellington.github.io/blob/main/projetos-excel/posts/01-analise/gerar-dados.R). 
 
 Como identificamos o ERRO na coluna G, vamos corrigir isso.
 
