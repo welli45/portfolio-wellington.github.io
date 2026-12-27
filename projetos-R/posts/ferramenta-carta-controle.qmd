@@ -3,7 +3,8 @@ title: "Carta de controle em R: como os dados mostraram o impacto da pandemia na
 subtitle: "Controle estatístico de processo com dados mensais do DataSUS"
 description: "Como construir uma carta de controle em R para separar variação normal de sinal de alerta, com a mortalidade materna de 2013 a 2025"
 author: "Wellington Santos Souza"
-date: "2026-12-27"
+date: "2026-03-31"
+date-modified: "2026-12-27"
 format:
   html:
     code-fold: true

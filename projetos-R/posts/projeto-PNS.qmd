@@ -3,7 +3,8 @@ title: "Obesidade no Brasil passou de 20,8% para 25,9% dos adultos: analisando a
 subtitle: "Análise de amostra complexa com PNSIBGE e survey"
 description: "Como calcular a prevalência de obesidade e de excesso de peso com os microdados da Pesquisa Nacional de Saúde de 2013 e 2019, respeitando o plano amostral"
 author: "Wellington Santos Souza"
-date: "2026-12-27"
+date: "2026-02-24"
+date-modified: "2026-12-27"
 format:
   html:
     code-fold: false

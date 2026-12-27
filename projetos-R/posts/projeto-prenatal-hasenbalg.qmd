@@ -3,7 +3,7 @@ title: "Mães negras têm menos pré-natal, mesmo com a mesma escolaridade: test
 subtitle: "Raça, classe e território em 7 milhões de nascimentos, com R"
 description: "A desigualdade racial é só desigualdade de classe? Um teste da tese de Carlos Hasenbalg com os registros de nascimento de 2023 a 2025"
 author: "Wellington Santos Souza"
-date: "2026-12-27"
+order: 1
 format:
   html:
     code-fold: true

@@ -3,7 +3,8 @@ title: "Histograma em R: o que a média esconde sobre as cesáreas no Brasil"
 subtitle: "Distribuição, intervalo das barras e estratificação com dados do DataSUS"
 description: "Como ler e construir um histograma em R, escolher o tamanho dos intervalos e estratificar, com a taxa de cesárea dos municípios em 2025"
 author: "Wellington Santos Souza"
-date: "2026-12-27"
+date: "2026-06-16"
+date-modified: "2026-12-27"
 format:
   html:
     code-fold: true

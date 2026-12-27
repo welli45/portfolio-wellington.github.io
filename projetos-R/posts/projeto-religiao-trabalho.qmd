@@ -3,7 +3,8 @@ title: "Ir ao culto aumenta a chance de trabalhar? Um teste com regressão logí
 subtitle: "Religião e mercado de trabalho no Brasil com dados do World Values Survey"
 description: "Frequência a cultos, idade, sexo e escolaridade: o que está associado a ter trabalho no Brasil, com amostra ponderada e regressão logística"
 author: "Wellington Santos Souza"
-date: "2026-12-27"
+date: "2026-05-12"
+date-modified: "2026-12-27"
 format:
   html:
     code-fold: false

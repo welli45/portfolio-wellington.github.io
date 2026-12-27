@@ -3,7 +3,8 @@ title: "Diagrama de Pareto em R: por onde começar a reduzir mortes evitáveis n
 subtitle: "Priorização de causas com ggplot2 e dados do DataSUS"
 description: "Como construir um diagrama de Pareto em R e quando a regra 80/20 funciona, com os óbitos evitáveis de menores de 5 anos"
 author: "Wellington Santos Souza"
-date: "2026-12-27"
+date: "2026-01-20"
+date-modified: "2026-12-27"
 format:
   html:
     code-fold: true

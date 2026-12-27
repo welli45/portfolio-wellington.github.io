@@ -3,7 +3,8 @@ title: "Água tratada chegou a 94% dos municípios, mas recuou no Norte e no Nor
 subtitle: "Coleta automatizada de dados do IBGE e análise regional em R"
 description: "Como o tratamento da água evoluiu nos municípios brasileiros entre 2000, 2008 e 2017, com dados coletados direto da API do IBGE"
 author: "Wellington Santos Souza"
-date: "2026-12-27"
+date: "2026-09-08"
+date-modified: "2026-12-27"
 format:
   html:
     code-fold: false
