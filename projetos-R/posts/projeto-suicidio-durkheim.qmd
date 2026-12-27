@@ -1,0 +1,366 @@
+---
+title: "O que Durkheim acertaria sobre o Brasil de hoje? Testando O Suicídio com dados do DataSUS"
+subtitle: "Sexo, casamento, religião e estações do ano em dados oficiais, com R"
+description: "Quatro teses do livro de 1897 confrontadas com os registros de mortalidade do DataSUS e os Censos de 2010 e 2022"
+author: "Wellington Santos Souza"
+date: "2026-12-27"
+format:
+  html:
+    code-fold: true
+    code-summary: "Ver o código"
+execute:
+  freeze: true
+  message: false
+  warning: false
+categories: [DataSUS, SIM, IBGE, r, sociologia, Durkheim, saúde pública]
+---
+
+::: callout-important
+## Se você precisa de apoio
+
+Este texto trata de suicídio a partir de estatísticas. Se você ou alguém próximo estiver em sofrimento, o **CVV** atende de graça, 24 horas por dia, pelo telefone **188** e em [cvv.org.br](https://www.cvv.org.br). Em emergência, ligue para o SAMU, no **192**.
+:::
+
+# O problema
+
+Em 1897, Émile Durkheim publicou *O Suicídio*. A tese era ousada: um ato que parece só individual tem **causas sociais**, e elas aparecem nas estatísticas. Ele usou registros oficiais europeus para mostrar que as taxas variavam conforme a integração das pessoas à família, à religião e à vida coletiva.
+
+O Brasil tem hoje dados melhores do que os de Durkheim. Neste post, uso o **Sistema de Informações sobre Mortalidade (SIM)**, do DataSUS, e os Censos do IBGE para testar quatro de suas teses.
+
+| Tese de Durkheim | O que os dados brasileiros mostram |
+|---|---|
+| Homens se suicidam mais do que mulheres | **Confirma:** a taxa masculina é quase 4 vezes a feminina |
+| O casamento protege | **Compatível:** entre 20 e 69 anos, solteiros têm taxas maiores do que casados |
+| O suicídio aumenta nos meses de dias longos | **Compatível:** a variação é forte no Sul e quase some no Norte |
+| Protestantes se suicidam mais do que católicos | **Não aparece:** não há relação entre religião e taxa nos estados |
+
+# Coletando os dados
+
+O DataSUS publica os óbitos no **TabNet**, uma página de consulta sem API oficial. Escrevi uma função que envia o mesmo formulário da página e devolve uma tabela pronta para análise. A seleção é o grupo X60 a X84 da CID-10, "lesões autoprovocadas voluntariamente", por local de residência.
+
+```{r}
+library(tidyverse)
+library(curl)
+library(jsonlite)
+library(xml2)
+
+# o TabNet espera os textos em latin1, codificados para formulário
+codificar <- function(texto) {
+  bytes <- iconv(texto, "UTF-8", "latin1", toRaw = TRUE)[[1]]
+  paste0("%", toupper(as.character(bytes)), collapse = "")
+}
+
+consultar_sim <- function(linha, coluna, anos, sexo = NULL) {
+  campos <- c(
+    Linha = linha, Coluna = coluna, Incremento = "Óbitos_p/Residênc",
+    setNames(sprintf("extbr%02d.dbf", anos %% 100), rep("Arquivos", length(anos))),
+    SGrande_Grupo_CID10 = "3",  # X60-X84
+    if (!is.null(sexo)) c(SSexo = sexo),
+    formato = "prn", mostre = "Mostra"
+  )
+  corpo <- paste(map_chr(names(campos), codificar), map_chr(campos, codificar),
+                 sep = "=", collapse = "&")
+  resposta <- curl_fetch_memory(
+    "http://tabnet.datasus.gov.br/cgi/tabcgi.exe?sim/cnv/ext10br.def",
+    new_handle(postfields = corpo, timeout = 90)
+  )
+  linhas <- rawToChar(resposta$content) |>
+    iconv("latin1", "UTF-8") |>
+    str_split_1("\r?\n") |>
+    str_subset('^"')
+  tabela <- read_delim(I(linhas), delim = ";", na = "-", show_col_types = FALSE)
+  nomes <- map_chr(names(tabela), \(n) xml_text(read_html(paste0("<p>", n, "</p>"))))
+  tabela |>
+    set_names(c("categoria", nomes[-1])) |>
+    mutate(across(-categoria, \(x) replace_na(as.numeric(x), 0)))
+}
+
+consultar_ibge <- function(caminho) {
+  fromJSON(paste0("https://apisidra.ibge.gov.br/values", caminho)) |>
+    slice(-1) |>
+    mutate(V = suppressWarnings(as.numeric(V)))
+}
+
+# faixas de 10 a 14 anos até 80 anos ou mais, nos códigos do IBGE
+idades_ibge <- paste(c(1142:1155, 2503), collapse = ",")
+rotulo_idade <- function(x) str_replace(x, "80 anos ou mais", "80 anos e mais")
+```
+
+As taxas são calculadas por 100 mil pessoas de **10 anos ou mais**, faixa em que o Censo pergunta sobre estado civil e religião.
+
+# Um fato social: a regularidade
+
+O que mais impressionava Durkheim era a constância. Cada caso é singular, mas o conjunto segue um padrão ano após ano.
+
+```{r}
+por_ano <- consultar_sim("Ano_do_Óbito", "Sexo", 2010:2025) |>
+  filter(categoria != "Total") |>
+  transmute(ano = as.integer(categoria), homens = Masc, mulheres = Fem, total = Total,
+            parte_homens = 100 * homens / total)
+
+range(round(por_ano$parte_homens, 1))
+```
+
+De 2010 a 2025, a parcela de homens ficou sempre entre 77,6% e 79,2%. São milhares de histórias diferentes, e a proporção quase não se move.
+
+O nível, porém, mudou. Entre os dois Censos, as taxas subiram para os dois sexos:
+
+```{r}
+censo_2010 <- consultar_ibge(paste0(
+  "/t/3193/n1/all/v/140/p/2010/c9832/all/c464/0/c1/0/c2/4,5/c86/0/c58/", idades_ibge)) |>
+  transmute(estado_civil = D4N, sexo = D7N, idade = rotulo_idade(D9N), pessoas = V)
+
+censo_2022 <- consultar_ibge(paste0(
+  "/t/10183/n1/all/n3/all/v/140/p/2022/c464/50292/c2/4,5/c58/", idades_ibge, "/c133/95278")) |>
+  transmute(nivel = NC, local = D1N, uf = D1C, sexo = D5N,
+            idade = rotulo_idade(D6N), pessoas = V)
+
+populacao <- bind_rows(
+  censo_2010 |> filter(estado_civil == "Total") |> mutate(ano = 2010),
+  censo_2022 |> filter(nivel == "1") |> mutate(ano = 2022)
+) |>
+  summarise(pessoas = sum(pessoas), .by = c(ano, sexo))
+
+taxas_sexo <- por_ano |>
+  select(ano, Homens = homens, Mulheres = mulheres) |>
+  pivot_longer(-ano, names_to = "sexo", values_to = "obitos") |>
+  inner_join(populacao, by = c("ano", "sexo")) |>
+  mutate(taxa = 1e5 * obitos / pessoas)
+
+taxas_sexo |>
+  select(sexo, ano, taxa) |>
+  pivot_wider(names_from = ano, values_from = taxa) |>
+  mutate(aumento = 100 * (`2022` / `2010` - 1)) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","),
+               col.names = c("Sexo", "Taxa em 2010", "Taxa em 2022", "Aumento (%)"))
+```
+
+Parte do aumento pode vir da melhora dos registros. Por isso, não o leio como crescimento puro do fenômeno.
+
+# O casamento protege?
+
+Durkheim chamou de **suicídio egoísta** o que resulta da falta de integração. A família seria uma proteção. Para medi-la, ele criou o **coeficiente de preservação**: a taxa dos solteiros dividida pela dos casados, na mesma idade. Acima de 1, os casados têm taxa menor.
+
+Comparar pessoas da mesma idade é essencial, porque solteiros costumam ser mais jovens.
+
+```{r}
+faixas <- c("20 a 29", "30 a 39", "40 a 49", "50 a 59", "60 a 69", "70 ou mais")
+agrupar_idade <- function(x) {
+  cut(parse_number(x), c(20, 30, 40, 50, 60, 70, Inf), labels = faixas, right = FALSE)
+}
+
+obitos_civil <- map(c(Homens = "1", Mulheres = "2"), \(s) {
+  consultar_sim("Faixa_Etária_det", "Estado_civil", 2008:2010, sexo = s)
+}) |>
+  list_rbind(names_to = "sexo") |>
+  filter(str_detect(categoria, "^\\d")) |>
+  mutate(faixa = agrupar_idade(categoria)) |>
+  filter(!is.na(faixa)) |>
+  # união consensual ("Outro") conta como solteiro, como no estado civil legal do Censo
+  summarise(casados = sum(Casado), solteiros = sum(Solteiro + Outro), .by = c(sexo, faixa))
+
+pessoas_civil <- censo_2010 |>
+  filter(estado_civil %in% c("Casado(a)", "Solteiro(a)")) |>
+  mutate(faixa = agrupar_idade(idade),
+         grupo = if_else(estado_civil == "Casado(a)", "pop_casados", "pop_solteiros")) |>
+  filter(!is.na(faixa)) |>
+  summarise(pessoas = sum(pessoas), .by = c(sexo, faixa, grupo)) |>
+  pivot_wider(names_from = grupo, values_from = pessoas)
+
+preservacao <- obitos_civil |>
+  left_join(pessoas_civil, by = c("sexo", "faixa")) |>
+  mutate(coeficiente = (solteiros / pop_solteiros) / (casados / pop_casados),
+         erro = 1.96 * sqrt(1 / solteiros + 1 / casados),
+         inferior = coeficiente * exp(-erro),
+         superior = coeficiente * exp(erro))
+```
+
+```{r}
+#| fig-alt: "Coeficiente de preservação por idade e sexo, 2008 a 2010. Fica acima de 1 dos 20 aos 69 anos para homens e mulheres e se aproxima de 1 a partir dos 70."
+#| fig-width: 8
+ggplot(preservacao, aes(faixa, coeficiente, colour = sexo)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey50") +
+  geom_pointrange(aes(ymin = inferior, ymax = superior), position = position_dodge(0.4)) +
+  scale_colour_manual(values = c(Homens = "#1F4E79", Mulheres = "#C0504D")) +
+  scale_y_continuous(labels = scales::label_number(decimal.mark = ","), limits = c(0, NA)) +
+  labs(title = "Solteiros têm taxas maiores do que casados até os 69 anos",
+       subtitle = "Taxa dos solteiros dividida pela dos casados, com intervalo de 95%, 2008 a 2010",
+       x = "Idade", y = "Coeficiente de preservação", colour = NULL,
+       caption = "Fonte: DataSUS/SIM e IBGE, Censo 2010. Elaboração própria.") +
+  theme_minimal() +
+  theme(legend.position = "top", panel.grid.minor = element_blank())
+```
+
+```{r}
+#| echo: false
+preservacao |>
+  select(faixa, sexo, coeficiente) |>
+  pivot_wider(names_from = sexo, values_from = coeficiente) |>
+  knitr::kable(digits = 2, format.args = list(decimal.mark = ","),
+               col.names = c("Idade", "Homens", "Mulheres"))
+```
+
+O padrão é o que Durkheim esperava: dos 20 aos 69 anos, os solteiros têm taxas maiores do que os casados da mesma idade. A diferença é maior entre os homens de 20 a 39 anos, em que a taxa dos solteiros é mais que o dobro. A partir dos 70, ela deixa de ser clara.
+
+Até os 49 anos, o coeficiente é maior entre os homens. Durkheim encontrou algo parecido na França e concluiu que o casamento beneficiava mais os maridos do que as esposas.
+
+Isso não prova que casar protege. Pessoas com melhor saúde e mais renda também podem se casar mais.
+
+::: callout-note
+## Por que usar 2008 a 2010?
+
+Nesses anos, a comparação é mais justa, porque o óbito e o Censo registram o estado civil **legal**. As tabelas do Censo de 2022 que usei trazem apenas quem vive ou não em união. Muitas pessoas que vivem juntas sem casamento formal podem aparecer como "solteiras" na declaração de óbito, o que infla a diferença. Quando testei essa conta para 2021 a 2023, o coeficiente dos homens de 30 a 39 anos passou de 5, um valor pouco crível.
+:::
+
+# Religião: a tese mais famosa
+
+Durkheim observou taxas maiores entre protestantes do que entre católicos. Para ele, a diferença não estava na doutrina, e sim na **integração**: a comunidade católica seria mais coesa.
+
+A declaração de óbito não informa religião. Só é possível fazer o que o próprio Durkheim fez em parte do livro: comparar **territórios**. Calculo a taxa de cada estado, padronizada por sexo e idade, e a comparo com a parcela de evangélicos.
+
+```{r}
+obitos_uf <- map(c(Homens = "1", Mulheres = "2"), \(s) {
+  consultar_sim("Município", "Faixa_Etária_det", 2021:2023, sexo = s)
+}) |>
+  list_rbind(names_to = "sexo") |>
+  filter(categoria != "Total") |>
+  mutate(uf = str_sub(categoria, 1, 2)) |>
+  select(uf, sexo, any_of(unique(censo_2022$idade))) |>
+  pivot_longer(-c(uf, sexo), names_to = "idade", values_to = "obitos") |>
+  summarise(obitos = sum(obitos) / 3, .by = c(uf, sexo, idade))  # média anual
+
+peso_brasil <- censo_2022 |>
+  filter(nivel == "1") |>
+  transmute(sexo, idade, peso = pessoas / sum(pessoas))
+
+taxa_uf <- censo_2022 |>
+  filter(nivel == "3") |>
+  left_join(obitos_uf, by = c("uf", "sexo", "idade")) |>
+  left_join(peso_brasil, by = c("sexo", "idade")) |>
+  summarise(taxa = 1e5 * sum(peso * replace_na(obitos, 0) / pessoas), .by = c(uf, local))
+
+religiao_uf <- consultar_ibge(
+  "/t/9537/n3/all/v/140/p/2022/c133/95278,95277/c2/6794/c58/95253") |>
+  transmute(uf = D1C, grupo = if_else(D4C == "95277", "evangelicos", "total"), V) |>
+  pivot_wider(names_from = grupo, values_from = V) |>
+  transmute(uf, evangelicos = 100 * evangelicos / total)
+
+estados <- left_join(taxa_uf, religiao_uf, by = "uf")
+stopifnot(nrow(estados) == 27, !anyNA(estados))
+
+correlacao <- cor.test(estados$evangelicos, estados$taxa)
+```
+
+```{r}
+#| fig-alt: "Dispersão dos 27 estados: percentual de evangélicos no eixo horizontal e taxa padronizada de suicídio no vertical. Os pontos não formam nenhuma tendência."
+#| fig-width: 8
+ggplot(estados, aes(evangelicos, taxa)) +
+  geom_smooth(method = "lm", colour = "grey50", fill = "grey85", linewidth = 0.6) +
+  geom_point(size = 2.5, colour = "#1F4E79") +
+  labs(title = "Não há relação entre a parcela de evangélicos e a taxa",
+       subtitle = "Cada ponto é um estado. Taxa padronizada por sexo e idade, média de 2021 a 2023",
+       x = "Evangélicos, % da população de 10 anos ou mais",
+       y = "Óbitos por 100 mil",
+       caption = "Fonte: DataSUS/SIM e IBGE, Censo 2022. Elaboração própria.") +
+  theme_minimal()
+```
+
+```{r}
+#| echo: false
+num <- \(x) format(round(x, 2), nsmall = 2, decimal.mark = ",")
+cat("Correlação:", num(correlacao$estimate), "| IC 95%:", num(correlacao$conf.int[1]),
+    "a", num(correlacao$conf.int[2]))
+```
+
+A correlação é praticamente nula. Isso **não refuta** Durkheim, por dois motivos:
+
+-   **Falácia ecológica:** o que vale para estados pode não valer para pessoas. A própria análise de Durkheim é criticada por isso.
+-   **O sentido de "protestante" mudou.** O argumento era sobre integração. Igrejas evangélicas brasileiras com cultos frequentes e vida comunitária intensa podem ser tão ou mais integradoras do que a católica.
+
+# As estações do ano
+
+Durkheim notou que, na Europa, os suicídios subiam nos meses quentes. Ele rejeitou a explicação pelo calor. O que contaria seria a **duração do dia**: com mais luz, a vida social fica mais intensa.
+
+O Brasil oferece um bom teste. Perto da linha do Equador, a duração do dia quase não muda. No Sul, muda bastante. Se Durkheim estiver certo, a variação deve ser forte no Sul e fraca no Norte.
+
+```{r}
+meses <- c("Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez")
+dias <- c(31, 28.25, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+regioes <- c("1" = "Norte", "2" = "Nordeste", "5" = "Centro-Oeste", "3" = "Sudeste", "4" = "Sul")
+
+por_mes <- consultar_sim("Município", "Mês_do_Óbito", 2010:2025) |>
+  filter(categoria != "Total") |>
+  # o primeiro dígito do código é a região; descarta óbitos sem município informado
+  filter(str_sub(categoria, 1, 1) %in% names(regioes)) |>
+  mutate(regiao = factor(regioes[str_sub(categoria, 1, 1)], levels = regioes)) |>
+  select(-categoria, -Total) |>
+  summarise(across(everything(), sum), .by = regiao) |>
+  pivot_longer(-regiao, values_to = "obitos") |>
+  mutate(mes = 1:12, dias = dias, .by = regiao) |>
+  # 100 = média diária do ano; corrige a duração diferente dos meses
+  mutate(indice = 100 * (obitos / dias) / (sum(obitos) / 365.25), .by = regiao)
+
+sem_local <- sum(por_ano$total) - sum(por_mes$obitos)
+stopifnot(sem_local / sum(por_ano$total) < 0.005)  # menos de 0,5% do total
+```
+
+```{r}
+#| fig-alt: "Índice mensal por região, de 2010 a 2025. No Sul e no Sudeste, sobe entre setembro e março e cai entre maio e agosto. No Norte, quase não varia."
+#| fig-width: 9
+#| fig-height: 4
+ggplot(por_mes, aes(mes, indice)) +
+  geom_hline(yintercept = 100, linetype = "dashed", colour = "grey50") +
+  geom_line(colour = "#1F4E79", linewidth = 0.9) +
+  geom_point(colour = "#1F4E79", size = 1.3) +
+  facet_wrap(~regiao, nrow = 1) +
+  scale_x_continuous(breaks = c(1, 4, 7, 10), labels = meses[c(1, 4, 7, 10)]) +
+  labs(title = "A variação ao longo do ano cresce em direção ao Sul",
+       subtitle = "Média diária de óbitos por mês, 2010 a 2025 (100 = média do ano)",
+       x = NULL, y = NULL,
+       caption = "Fonte: DataSUS/SIM. Elaboração própria.") +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank(), panel.spacing = unit(1, "lines"))
+```
+
+Para resumir, comparo a média diária do verão (dezembro a fevereiro) com a do inverno (junho a agosto):
+
+```{r}
+por_mes |>
+  mutate(estacao = case_when(mes %in% c(12, 1, 2) ~ "verao", mes %in% 6:8 ~ "inverno")) |>
+  filter(!is.na(estacao)) |>
+  summarise(obitos = sum(obitos), dias = sum(dias), .by = c(regiao, estacao)) |>
+  pivot_wider(names_from = estacao, values_from = c(obitos, dias)) |>
+  arrange(regiao) |>
+  mutate(razao = (obitos_verao / dias_verao) / (obitos_inverno / dias_inverno),
+         erro = 1.96 * sqrt(1 / obitos_verao + 1 / obitos_inverno)) |>
+  transmute(regiao, diferenca = 100 * (razao - 1),
+            inferior = 100 * (razao * exp(-erro) - 1),
+            superior = 100 * (razao * exp(erro) - 1)) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","),
+               col.names = c("Região", "Verão em relação ao inverno (%)",
+                             "IC 95% inferior", "IC 95% superior"))
+```
+
+A diferença cresce de forma ordenada: é nula no Norte e chega a cerca de 18% no Sul. É o gradiente que a hipótese da duração do dia prevê.
+
+O resultado combina com a tese, mas não a comprova. A luz solar também tem efeitos biológicos, e férias, festas de fim de ano e ciclos de trabalho seguem o mesmo calendário.
+
+# O que fica de Durkheim
+
+Mais de um século depois, a ideia central resiste: um fenômeno íntimo tem **regularidades sociais** que os dados públicos permitem ver. Isso tem consequência prática. Se há fatores sociais, a prevenção também passa por políticas públicas, vínculos e acesso a cuidado, e não só pelo indivíduo.
+
+# Limites
+
+-   São **associações entre grupos**. Nada aqui explica ou prevê casos individuais.
+-   O suicídio é subnotificado, e a qualidade do registro varia entre estados e anos.
+-   O estado civil é ignorado em parte das declarações de óbito, que ficaram fora do coeficiente.
+-   Óbitos sem município informado (0,2% do total) ficaram fora das análises por estado e por região.
+-   Os intervalos consideram só a variação aleatória dos óbitos, não os erros de registro.
+
+# Referências
+
+DURKHEIM, Émile. *O suicídio: estudo de sociologia*. Obra original de 1897.
+
+BRASIL. Ministério da Saúde. DataSUS. [Sistema de Informações sobre Mortalidade (SIM)](http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sim/cnv/ext10br.def).
+
+IBGE. Censos Demográficos de 2010 e 2022. [SIDRA](https://sidra.ibge.gov.br), tabelas 3193, 9537 e 10183.
