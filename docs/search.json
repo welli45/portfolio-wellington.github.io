@@ -914,7 +914,7 @@
     "href": "projetos-R/posts/causa-efeito.html",
     "title": "Diagrama de Ishikawa em R: das causas possíveis ao teste com dados",
     "section": "",
-    "text": "O diagrama de Ishikawa, também conhecido como diagrama de espinha de peixe ou diagrama de causa e efeito, é uma ferramenta visual usada para identificar e analisar as causas de um problema específico. Ele ajuda a organizar as informações de forma estruturada, permitindo que equipes identifiquem as causas raízes de um problema.\nO nome vem do engenheiro japonês Kaoru Ishikawa, que difundiu a ferramenta no controle de qualidade. A leitura é simples:\n\nA cabeça do peixe é o problema.\nAs espinhas grandes são as categorias de causas.\nAs espinhas pequenas são as causas possíveis dentro de cada categoria.\n\nNa indústria, é comum usar seis categorias, os “6 Ms”: método, máquina, mão de obra, material, medida e meio ambiente. Em outras áreas, elas podem ser adaptadas ao problema.\n\n\n\n\n\n\nImportantO diagrama não prova causas\n\n\n\nEle organiza hipóteses. Saber quais são verdadeiras exige dados. Por isso, este post tem duas partes: primeiro desenho o diagrama, depois testo o que os dados permitem."
+    "text": "NoteSérie: ferramentas da qualidade com dados reais\n\n\n\nDiagrama de Ishikawa · Diagrama de Pareto · Carta de controle · Histograma"
   },
   {
     "objectID": "projetos-R/posts/projeto-PNS.html",

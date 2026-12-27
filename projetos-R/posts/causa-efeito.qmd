@@ -18,6 +18,12 @@ execute:
 categories: [r, ggplot2, Ishikawa, causa e efeito, gestão da qualidade, DataSUS]
 ---
 
+::: callout-note
+## Série: ferramentas da qualidade com dados reais
+
+[Diagrama de Ishikawa](causa-efeito.qmd) · [Diagrama de Pareto](ferramenta-pareto.qmd) · [Carta de controle](ferramenta-carta-controle.qmd) · [Histograma](ferramenta-histograma.qmd)
+:::
+
 # O que é
 
 O **diagrama de Ishikawa**, também conhecido como diagrama de espinha de peixe ou diagrama de causa e efeito, é uma ferramenta visual usada para identificar e analisar as causas de um problema específico. Ele ajuda a organizar as informações de forma estruturada, permitindo que equipes identifiquem as causas raízes de um problema.
