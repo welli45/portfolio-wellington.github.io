@@ -1,24 +1,211 @@
 ---
-title: "Diagram de Ishikawa"
+title: "Diagrama de Ishikawa em R: das causas possíveis ao teste com dados"
 subtitle: "Aplicação em R"
-description: "Como criar um diagrama de Ishikawa/espinha de peixe/causa e efeito usando o R?"
+description: "Como criar um diagrama de Ishikawa (espinha de peixe, ou causa e efeito) com ggplot2 e usar dados reais para testar as hipóteses que ele levanta"
 author: "Wellington Santos Souza"
 date: "2024-01-20"
+date-modified: "2026-12-27"
 format: 
   html:
     code-fold: true
+    code-summary: "Ver o código"
     code-copy: true
     code-tools: false
-    css: styles.css
-categories: ["Análise de Variância", "ANOVA"]
-open-graph:
-  description: "ANOVA"
-  image: ../images/09-anova/anova.png
-twitter-card:
-  description: "Curva-Normal"
-  image: ../images/09-anova/anova.png
+execute:
+  freeze: true
+  message: false
+  warning: false
+categories: [r, ggplot2, Ishikawa, causa e efeito, gestão da qualidade, DataSUS]
 ---
-- Diagrama de Ishikawa, também conhecido como diagrama de espinha de peixe ou diagrama de causa e efeito, é uma ferramenta visual usada para identificar e analisar as causas de um problema específico. Ele ajuda a organizar as informações de forma estruturada, permitindo que equipes identifiquem as causas raízes de um problema.
 
+# O que é
 
+O **diagrama de Ishikawa**, também conhecido como diagrama de espinha de peixe ou diagrama de causa e efeito, é uma ferramenta visual usada para identificar e analisar as causas de um problema específico. Ele ajuda a organizar as informações de forma estruturada, permitindo que equipes identifiquem as causas raízes de um problema.
 
+O nome vem do engenheiro japonês **Kaoru Ishikawa**, que difundiu a ferramenta no controle de qualidade. A leitura é simples:
+
+-   A **cabeça** do peixe é o problema.
+-   As **espinhas grandes** são as categorias de causas.
+-   As **espinhas pequenas** são as causas possíveis dentro de cada categoria.
+
+Na indústria, é comum usar seis categorias, os "6 Ms": método, máquina, mão de obra, material, medida e meio ambiente. Em outras áreas, elas podem ser adaptadas ao problema.
+
+::: callout-important
+## O diagrama não prova causas
+
+Ele organiza **hipóteses**. Saber quais são verdadeiras exige dados. Por isso, este post tem duas partes: primeiro desenho o diagrama, depois testo o que os dados permitem.
+:::
+
+# O problema de exemplo
+
+Uso um caso de saúde pública: **por que algumas mães fazem menos de 7 consultas de pré-natal?**
+
+As causas abaixo são hipóteses de partida, como as que uma equipe levantaria em uma reunião. Não são resultados de pesquisa.
+
+```{r}
+#| code-fold: false
+library(tidyverse)
+
+problema <- "Menos de 7\nconsultas de\npré-natal"
+
+causas <- list(
+  "Território"        = c("Distância até a unidade", "Falta de transporte", "Poucos serviços na cidade"),
+  "Serviço de saúde"  = c("Falta de profissionais", "Horário limitado", "Demora para agendar"),
+  "Informação"        = c("Gravidez descoberta tarde", "Pouca orientação", "Baixa escolaridade"),
+  "Renda e trabalho"  = c("Falta sem abono", "Custo do deslocamento", "Trabalho informal"),
+  "Acolhimento"       = c("Discriminação", "Experiência ruim anterior", "Falta de vínculo"),
+  "Gestão"            = c("Busca ativa insuficiente", "Registro incompleto", "Equipes sem integração")
+)
+```
+
+# Criando o diagrama
+
+Existem pacotes prontos, como o `qcc`, com a função `cause.and.effect()`. Aqui escrevo uma função própria com **ggplot2**, porque ela permite controlar cores, textos e tamanho. Basta trocar a lista de causas para usá-la em outro problema.
+
+```{r}
+#| code-fold: false
+desenhar_ishikawa <- function(causas, problema, cor = "#1F4E79", altura = 3, inclinacao = 1.3) {
+  n <- length(causas)
+  largura <- 3.4                      # distância entre as espinhas grandes
+  colunas <- ceiling(n / 2)
+
+  # espinhas grandes: metade acima e metade abaixo do eixo
+  espinhas <- tibble(
+    categoria = names(causas),
+    coluna = (seq_len(n) + 1) %/% 2,
+    lado = if_else(seq_len(n) %% 2 == 1, 1, -1)
+  ) |>
+    mutate(x_eixo = coluna * largura, x_ponta = x_eixo - inclinacao, y_ponta = lado * altura)
+
+  # espinhas pequenas: distribuídas ao longo de cada espinha grande
+  ramos <- enframe(causas, name = "categoria", value = "causa") |>
+    unnest(causa) |>
+    mutate(posicao = row_number() / (n() + 1), .by = categoria) |>
+    left_join(espinhas, by = "categoria") |>
+    mutate(y = lado * altura * posicao,
+           x_fim = x_eixo - inclinacao * posicao,
+           x_inicio = x_fim - 0.35)
+
+  fim <- colunas * largura + 0.6
+
+  ggplot() +
+    annotate("segment", x = 0, xend = fim, y = 0, yend = 0, linewidth = 1.6, colour = cor,
+             arrow = arrow(length = unit(0.35, "cm"), type = "closed")) +
+    geom_segment(data = espinhas, aes(x = x_ponta, y = y_ponta, xend = x_eixo, yend = 0),
+                 linewidth = 1, colour = cor) +
+    geom_segment(data = ramos, aes(x = x_inicio, y = y, xend = x_fim, yend = y),
+                 colour = "grey55") +
+    geom_text(data = ramos, aes(x = x_inicio - 0.06, y = y, label = str_wrap(causa, 16)),
+              hjust = 1, size = 3.2, lineheight = 0.85, colour = "grey20") +
+    geom_label(data = espinhas, aes(x = x_ponta, y = y_ponta + lado * 0.25, label = categoria),
+               fill = cor, colour = "white", fontface = "bold", size = 3.8) +
+    annotate("label", x = fim + 0.05, y = 0, label = problema, hjust = 0, size = 4.2,
+             fontface = "bold", fill = "#C0504D", colour = "white", lineheight = 0.95) +
+    coord_cartesian(xlim = c(-0.2, fim + 1.7), ylim = c(-altura - 0.6, altura + 0.6)) +
+    theme_void()
+}
+```
+
+```{r}
+#| fig-alt: "Diagrama de Ishikawa. O problema é ter menos de 7 consultas de pré-natal. As categorias de causas são território, serviço de saúde, informação, renda e trabalho, acolhimento e gestão, com três causas possíveis em cada."
+#| fig-width: 11
+#| fig-height: 6
+#| column: page-right
+desenhar_ishikawa(causas, problema)
+```
+
+# Do diagrama aos dados
+
+O próximo passo é perguntar: **quais dessas hipóteses consigo testar, e com que dados?**
+
+| Hipótese | Dá para testar com o SINASC? |
+|---|---|
+| Baixa escolaridade | **Sim:** o registro informa os anos de estudo da mãe |
+| Poucos serviços na cidade | **Em parte:** mostra a diferença entre municípios, não a causa dela |
+| Discriminação | **Em parte:** mostra diferenças por cor/raça, não o motivo |
+| Distância, transporte, trabalho informal | **Não:** exige outra pesquisa |
+| Acolhimento e vínculo | **Não:** exige entrevistas ou pesquisa com usuárias |
+
+Uso os nascimentos de 2023 a 2025 do **SINASC/DataSUS**, de mães brancas e negras. É a mesma base do post [sobre Hasenbalg e o pré-natal](projeto-prenatal-hasenbalg.qmd), que mostra também como coletar os dados.
+
+```{r}
+nascimentos <- read_csv("prenatal_municipio.csv", show_col_types = FALSE) |>
+  mutate(menos_de_7 = informados - sete_ou_mais)
+
+geral <- 100 * sum(nascimentos$menos_de_7) / sum(nascimentos$informados)
+br <- function(x) format(round(x, 1), nsmall = 1, decimal.mark = ",")
+cat("Mães com menos de 7 consultas:", br(geral), "%")
+```
+
+## Hipótese 1: escolaridade
+
+```{r}
+niveis <- c("Nenhuma", "1 a 3 anos", "4 a 7 anos", "8 a 11 anos", "12 anos ou mais")
+
+nascimentos |>
+  summarise(casos = sum(menos_de_7), total = sum(informados), .by = escolaridade) |>
+  mutate(escolaridade = niveis[escolaridade],
+         taxa = 100 * casos / total,
+         parte = 100 * casos / sum(casos)) |>
+  select(escolaridade, taxa, parte) |>
+  knitr::kable(digits = 1, format.args = list(decimal.mark = ","),
+               col.names = c("Escolaridade da mãe", "Menos de 7 consultas (%)",
+                             "Parte de todos os casos (%)"))
+```
+
+A hipótese tem apoio: o percentual cai de 44,1% entre mães sem escolaridade para 13,1% entre as que têm 12 anos ou mais de estudo.
+
+Mas a última coluna traz um alerta. As mães com **8 a 11 anos de estudo** têm risco intermediário e, ainda assim, concentram **67,8% dos casos**, porque são o grupo mais numeroso. Uma ação voltada só para a baixa escolaridade alcançaria o grupo de maior risco, mas deixaria de fora a maior parte do problema.
+
+## Hipótese 2: o município
+
+Comparo os municípios com pelo menos 300 nascimentos no período, para evitar percentuais instáveis.
+
+```{r}
+#| fig-alt: "Histograma dos municípios segundo o percentual de mães com menos de 7 consultas de pré-natal, de 2023 a 2025."
+#| fig-width: 8
+municipios <- nascimentos |>
+  summarise(taxa = 100 * sum(menos_de_7) / sum(informados), total = sum(informados),
+            .by = categoria) |>
+  filter(total >= 300)
+
+quartis <- quantile(municipios$taxa, c(0.1, 0.5, 0.9))
+
+ggplot(municipios, aes(taxa)) +
+  geom_histogram(binwidth = 2.5, boundary = 0, fill = "#1F4E79", colour = "white") +
+  geom_vline(xintercept = quartis[["50%"]], colour = "#C0504D", linewidth = 1) +
+  annotate("text", x = quartis[["50%"]] + 1, y = Inf, vjust = 1.5, hjust = 0, colour = "#C0504D",
+           label = paste0("Metade dos municípios\nestá abaixo de ", br(quartis[["50%"]]), "%")) +
+  labs(title = "O município onde a mãe vive faz muita diferença",
+       subtitle = "Municípios segundo o % de mães com menos de 7 consultas, 2023 a 2025",
+       x = "% de mães com menos de 7 consultas", y = "Número de municípios",
+       caption = "Fonte: DataSUS/SINASC. Elaboração própria.") +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank())
+```
+
+```{r}
+cat("Municípios analisados:", format(nrow(municipios), big.mark = ".", decimal.mark = ","),
+    "\n10% com menor percentual: até", br(quartis[["10%"]]), "%",
+    "\n10% com maior percentual: a partir de", br(quartis[["90%"]]), "%")
+```
+
+A hipótese também tem apoio. Nos 10% de municípios com melhor resultado, no máximo 8,9% das mães têm menos de 7 consultas. Nos 10% com pior resultado, são 31,3% ou mais.
+
+O dado mostra **que** o lugar importa, mas não **por quê**. Pode ser falta de profissionais, distância ou gestão. O próximo passo seria cruzar com dados sobre a oferta de serviços.
+
+# O que o exercício mostra
+
+-   O diagrama **abre** o problema. Ele evita que a equipe pare na primeira explicação que aparece.
+-   Os dados **fecham** a lista. Eles mostram quais hipóteses têm apoio e quais ainda precisam de investigação.
+-   Nem tudo está no banco de dados. Hipóteses como acolhimento e vínculo dependem de ouvir as pessoas.
+
+# Limites
+
+-   As causas do diagrama são hipóteses ilustrativas e não foram levantadas com uma equipe de saúde.
+-   Os testes mostram **associações**. Escolaridade e município podem refletir outros fatores, como a renda.
+-   O número de consultas não mede a qualidade do atendimento.
+
+# Referências
+
+BRASIL. Ministério da Saúde. DataSUS. [Sistema de Informações sobre Nascidos Vivos (SINASC)](http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sinasc/cnv/nvbr.def). Dados finais até 2025.

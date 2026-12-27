@@ -2,25 +2,66 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.7.32">
+<meta name="generator" content="quarto-1.11.9">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Wellington Santos Souza">
-<meta name="description" content="Como criar um diagrama de Ishikawa/espinha de peixe/causa e efeito usando o R?">
+<meta name="description" content="Como criar um diagrama de Ishikawa (espinha de peixe, ou causa e efeito) com ggplot2 e usar dados reais para testar as hipóteses que ele levanta">
 
-<title>Diagram de Ishikawa – Portfólio de Dados</title>
+<title>Diagrama de Ishikawa em R: das causas possíveis ao teste com dados – Portfólio de Dados</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -35,18 +76,19 @@ ul.task-list li input[type="checkbox"] {
 <link href="../../bar-chart-line.svg" rel="icon" type="image/svg+xml">
 <script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-2fef5ea3f8957b3e4ecc936fc74692ca.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-e0a909417e38e690db01f317a6b6b947.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../site_libs/bootstrap/bootstrap-dark-e78ef34f4357a4e4e70185d4bbcbe88a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../site_libs/bootstrap/bootstrap-e0a909417e38e690db01f317a6b6b947.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-ab94729b0270698763ae61fe4a9725e9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-16f879a0568f8c59062263529b63edef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-ab94729b0270698763ae61fe4a9725e9.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -78,24 +120,22 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="../../styles.css">
-<link rel="stylesheet" href="styles.css">
-<meta property="og:title" content="Diagram de Ishikawa – Portfólio de Dados">
-<meta property="og:description" content="ANOVA">
-<meta property="og:image" content="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/images/09-anova/anova.png">
+<meta property="og:title" content="Diagrama de Ishikawa em R: das causas possíveis ao teste com dados – Portfólio de Dados">
+<meta property="og:description" content="Portfólio // Wellington S. Souza">
+<meta property="og:image" content="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/posts/causa-efeito_files/figure-html/unnamed-chunk-3-1.png">
 <meta property="og:site_name" content="Portfólio de Dados">
-<meta property="og:image:height" content="968">
-<meta property="og:image:width" content="1892">
+<meta property="og:image:alt" content="Diagrama de Ishikawa. O problema é ter menos de 7 consultas de pré-natal. As categorias de causas são território, serviço de saúde, informação, renda e trabalho, acolhimento e gestão, com três causas possíveis em cada.">
+<meta property="og:image:height" content="1152">
+<meta property="og:image:width" content="2112">
 <meta name="twitter:title" content="Portfólio // Wellington S. Souza">
-<meta name="twitter:description" content="Curva-Normal">
-<meta name="twitter:image" content="https://welli45.github.io/portfolio-wellington.github.io/projetos-R/images/09-anova/anova.png">
+<meta name="twitter:description" content="Bem vindo (a) ao meu portfólio!">
+<meta name="twitter:image" content="https://welli45.github.io/portfolio-wellington.github.io/cover.png">
 <meta name="twitter:creator" content="@welli45">
 <meta name="twitter:site" content="@welli45">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image-height" content="968">
-<meta name="twitter:image-width" content="1892">
 </head>
 
-<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -118,6 +158,7 @@ ul.task-list li input[type="checkbox"] {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -147,13 +188,19 @@ ul.task-list li input[type="checkbox"] {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-      // Hack to workaround the fact that safari doesn't
-      // properly recolor the scrollbar when toggling (#1455)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        window.scrollTo(0, 1);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
         setTimeout(() => {
-          window.scrollTo(0, 0);
+          window.scrollTo(0, scrollY);
           manageTransitions("body", true);
         }, 40);
       }
@@ -247,6 +294,7 @@ ul.task-list li input[type="checkbox"] {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -261,15 +309,14 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="../../index.html">
     <span class="navbar-title">Portfólio de Dados</span>
     </a>
   </div>
-            <div id="quarto-search" class="" title="Search"></div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -328,8 +375,9 @@ ul.task-list li input[type="checkbox"] {
             <div class="quarto-navbar-tools tools-wide">
     <a href="https://welli45.github.io/portfolio-wellington.github.io/" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-code-slash"></i></a>
     <a href="../../projetos-PBI/index.xml" title="" class="quarto-navigation-tool px-1" aria-label=""><i class="bi bi-rss"></i></a>
-  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
 </div>
+            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -337,26 +385,46 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#o-que-é" id="toc-o-que-é" class="nav-link active" data-scroll-target="#o-que-é">O que é</a></li>
+  <li><a href="#o-problema-de-exemplo" id="toc-o-problema-de-exemplo" class="nav-link" data-scroll-target="#o-problema-de-exemplo">O problema de exemplo</a></li>
+  <li><a href="#criando-o-diagrama" id="toc-criando-o-diagrama" class="nav-link" data-scroll-target="#criando-o-diagrama">Criando o diagrama</a></li>
+  <li><a href="#do-diagrama-aos-dados" id="toc-do-diagrama-aos-dados" class="nav-link" data-scroll-target="#do-diagrama-aos-dados">Do diagrama aos dados</a>
+  <ul>
+  <li><a href="#hipótese-1-escolaridade" id="toc-hipótese-1-escolaridade" class="nav-link" data-scroll-target="#hipótese-1-escolaridade">Hipótese 1: escolaridade</a></li>
+  <li><a href="#hipótese-2-o-município" id="toc-hipótese-2-o-município" class="nav-link" data-scroll-target="#hipótese-2-o-município">Hipótese 2: o município</a></li>
+  </ul></li>
+  <li><a href="#o-que-o-exercício-mostra" id="toc-o-que-o-exercício-mostra" class="nav-link" data-scroll-target="#o-que-o-exercício-mostra">O que o exercício mostra</a></li>
+  <li><a href="#limites" id="toc-limites" class="nav-link" data-scroll-target="#limites">Limites</a></li>
+  <li><a href="#referências" id="toc-referências" class="nav-link" data-scroll-target="#referências">Referências</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content">
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
 
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Diagram de Ishikawa</h1>
+<h1 class="title">Diagrama de Ishikawa em R: das causas possíveis ao teste com dados</h1>
 <p class="subtitle lead">Aplicação em R</p>
   <div class="quarto-categories">
-    <div class="quarto-category">Análise de Variância</div>
-    <div class="quarto-category">ANOVA</div>
+    <div class="quarto-category">r</div>
+    <div class="quarto-category">ggplot2</div>
+    <div class="quarto-category">Ishikawa</div>
+    <div class="quarto-category">causa e efeito</div>
+    <div class="quarto-category">gestão da qualidade</div>
+    <div class="quarto-category">DataSUS</div>
   </div>
   </div>
 
 <div>
   <div class="description">
-    Como criar um diagrama de Ishikawa/espinha de peixe/causa e efeito usando o R?
+    Como criar um diagrama de Ishikawa (espinha de peixe, ou causa e efeito) com ggplot2 e usar dados reais para testar as hipóteses que ele levanta
   </div>
 </div>
 
@@ -377,6 +445,12 @@ ul.task-list li input[type="checkbox"] {
     </div>
   </div>
   
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">Sunday, 27 December 2026</p>
+    </div>
+  </div>
     
   </div>
   
@@ -385,26 +459,346 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="o-que-é" class="level1">
+<h1>O que é</h1>
+<p>O <strong>diagrama de Ishikawa</strong>, também conhecido como diagrama de espinha de peixe ou diagrama de causa e efeito, é uma ferramenta visual usada para identificar e analisar as causas de um problema específico. Ele ajuda a organizar as informações de forma estruturada, permitindo que equipes identifiquem as causas raízes de um problema.</p>
+<p>O nome vem do engenheiro japonês <strong>Kaoru Ishikawa</strong>, que difundiu a ferramenta no controle de qualidade. A leitura é simples:</p>
 <ul>
-<li>Diagrama de Ishikawa, também conhecido como diagrama de espinha de peixe ou diagrama de causa e efeito, é uma ferramenta visual usada para identificar e analisar as causas de um problema específico. Ele ajuda a organizar as informações de forma estruturada, permitindo que equipes identifiquem as causas raízes de um problema.</li>
+<li>A <strong>cabeça</strong> do peixe é o problema.</li>
+<li>As <strong>espinhas grandes</strong> são as categorias de causas.</li>
+<li>As <strong>espinhas pequenas</strong> são as causas possíveis dentro de cada categoria.</li>
 </ul>
+<p>Na indústria, é comum usar seis categorias, os “6 Ms”: método, máquina, mão de obra, material, medida e meio ambiente. Em outras áreas, elas podem ser adaptadas ao problema.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>O diagrama não prova causas
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ele organiza <strong>hipóteses</strong>. Saber quais são verdadeiras exige dados. Por isso, este post tem duas partes: primeiro desenho o diagrama, depois testo o que os dados permitem.</p>
+</div>
+</div>
+</section>
+<section id="o-problema-de-exemplo" class="level1">
+<h1>O problema de exemplo</h1>
+<p>Uso um caso de saúde pública: <strong>por que algumas mães fazem menos de 7 consultas de pré-natal?</strong></p>
+<p>As causas abaixo são hipóteses de partida, como as que uma equipe levantaria em uma reunião. Não são resultados de pesquisa.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>problema <span class="ot">&lt;-</span> <span class="st">"Menos de 7</span><span class="sc">\n</span><span class="st">consultas de</span><span class="sc">\n</span><span class="st">pré-natal"</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>causas <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Território"</span>        <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Distância até a unidade"</span>, <span class="st">"Falta de transporte"</span>, <span class="st">"Poucos serviços na cidade"</span>),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Serviço de saúde"</span>  <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Falta de profissionais"</span>, <span class="st">"Horário limitado"</span>, <span class="st">"Demora para agendar"</span>),</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Informação"</span>        <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Gravidez descoberta tarde"</span>, <span class="st">"Pouca orientação"</span>, <span class="st">"Baixa escolaridade"</span>),</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Renda e trabalho"</span>  <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Falta sem abono"</span>, <span class="st">"Custo do deslocamento"</span>, <span class="st">"Trabalho informal"</span>),</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Acolhimento"</span>       <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Discriminação"</span>, <span class="st">"Experiência ruim anterior"</span>, <span class="st">"Falta de vínculo"</span>),</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Gestão"</span>            <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Busca ativa insuficiente"</span>, <span class="st">"Registro incompleto"</span>, <span class="st">"Equipes sem integração"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="criando-o-diagrama" class="level1 page-columns page-full">
+<h1>Criando o diagrama</h1>
+<p>Existem pacotes prontos, como o <code>qcc</code>, com a função <code>cause.and.effect()</code>. Aqui escrevo uma função própria com <strong>ggplot2</strong>, porque ela permite controlar cores, textos e tamanho. Basta trocar a lista de causas para usá-la em outro problema.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>desenhar_ishikawa <span class="ot">&lt;-</span> <span class="cf">function</span>(causas, problema, <span class="at">cor =</span> <span class="st">"#1F4E79"</span>, <span class="at">altura =</span> <span class="dv">3</span>, <span class="at">inclinacao =</span> <span class="fl">1.3</span>) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(causas)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  largura <span class="ot">&lt;-</span> <span class="fl">3.4</span>                      <span class="co"># distância entre as espinhas grandes</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  colunas <span class="ot">&lt;-</span> <span class="fu">ceiling</span>(n <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># espinhas grandes: metade acima e metade abaixo do eixo</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  espinhas <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">categoria =</span> <span class="fu">names</span>(causas),</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">coluna =</span> (<span class="fu">seq_len</span>(n) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">%/%</span> <span class="dv">2</span>,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">lado =</span> <span class="fu">if_else</span>(<span class="fu">seq_len</span>(n) <span class="sc">%%</span> <span class="dv">2</span> <span class="sc">==</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="sc">-</span><span class="dv">1</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">x_eixo =</span> coluna <span class="sc">*</span> largura, <span class="at">x_ponta =</span> x_eixo <span class="sc">-</span> inclinacao, <span class="at">y_ponta =</span> lado <span class="sc">*</span> altura)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># espinhas pequenas: distribuídas ao longo de cada espinha grande</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  ramos <span class="ot">&lt;-</span> <span class="fu">enframe</span>(causas, <span class="at">name =</span> <span class="st">"categoria"</span>, <span class="at">value =</span> <span class="st">"causa"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">unnest</span>(causa) <span class="sc">|&gt;</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">posicao =</span> <span class="fu">row_number</span>() <span class="sc">/</span> (<span class="fu">n</span>() <span class="sc">+</span> <span class="dv">1</span>), <span class="at">.by =</span> categoria) <span class="sc">|&gt;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">left_join</span>(espinhas, <span class="at">by =</span> <span class="st">"categoria"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">y =</span> lado <span class="sc">*</span> altura <span class="sc">*</span> posicao,</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>           <span class="at">x_fim =</span> x_eixo <span class="sc">-</span> inclinacao <span class="sc">*</span> posicao,</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>           <span class="at">x_inicio =</span> x_fim <span class="sc">-</span> <span class="fl">0.35</span>)</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  fim <span class="ot">&lt;-</span> colunas <span class="sc">*</span> largura <span class="sc">+</span> <span class="fl">0.6</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">annotate</span>(<span class="st">"segment"</span>, <span class="at">x =</span> <span class="dv">0</span>, <span class="at">xend =</span> fim, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">yend =</span> <span class="dv">0</span>, <span class="at">linewidth =</span> <span class="fl">1.6</span>, <span class="at">colour =</span> cor,</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>             <span class="at">arrow =</span> <span class="fu">arrow</span>(<span class="at">length =</span> <span class="fu">unit</span>(<span class="fl">0.35</span>, <span class="st">"cm"</span>), <span class="at">type =</span> <span class="st">"closed"</span>)) <span class="sc">+</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_segment</span>(<span class="at">data =</span> espinhas, <span class="fu">aes</span>(<span class="at">x =</span> x_ponta, <span class="at">y =</span> y_ponta, <span class="at">xend =</span> x_eixo, <span class="at">yend =</span> <span class="dv">0</span>),</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>                 <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">colour =</span> cor) <span class="sc">+</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_segment</span>(<span class="at">data =</span> ramos, <span class="fu">aes</span>(<span class="at">x =</span> x_inicio, <span class="at">y =</span> y, <span class="at">xend =</span> x_fim, <span class="at">yend =</span> y),</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>                 <span class="at">colour =</span> <span class="st">"grey55"</span>) <span class="sc">+</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_text</span>(<span class="at">data =</span> ramos, <span class="fu">aes</span>(<span class="at">x =</span> x_inicio <span class="sc">-</span> <span class="fl">0.06</span>, <span class="at">y =</span> y, <span class="at">label =</span> <span class="fu">str_wrap</span>(causa, <span class="dv">16</span>)),</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>              <span class="at">hjust =</span> <span class="dv">1</span>, <span class="at">size =</span> <span class="fl">3.2</span>, <span class="at">lineheight =</span> <span class="fl">0.85</span>, <span class="at">colour =</span> <span class="st">"grey20"</span>) <span class="sc">+</span></span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_label</span>(<span class="at">data =</span> espinhas, <span class="fu">aes</span>(<span class="at">x =</span> x_ponta, <span class="at">y =</span> y_ponta <span class="sc">+</span> lado <span class="sc">*</span> <span class="fl">0.25</span>, <span class="at">label =</span> categoria),</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>               <span class="at">fill =</span> cor, <span class="at">colour =</span> <span class="st">"white"</span>, <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">size =</span> <span class="fl">3.8</span>) <span class="sc">+</span></span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">annotate</span>(<span class="st">"label"</span>, <span class="at">x =</span> fim <span class="sc">+</span> <span class="fl">0.05</span>, <span class="at">y =</span> <span class="dv">0</span>, <span class="at">label =</span> problema, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">size =</span> <span class="fl">4.2</span>,</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>             <span class="at">fontface =</span> <span class="st">"bold"</span>, <span class="at">fill =</span> <span class="st">"#C0504D"</span>, <span class="at">colour =</span> <span class="st">"white"</span>, <span class="at">lineheight =</span> <span class="fl">0.95</span>) <span class="sc">+</span></span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">coord_cartesian</span>(<span class="at">xlim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">0.2</span>, fim <span class="sc">+</span> <span class="fl">1.7</span>), <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span>altura <span class="sc">-</span> <span class="fl">0.6</span>, altura <span class="sc">+</span> <span class="fl">0.6</span>)) <span class="sc">+</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_void</span>()</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell page-columns page-full">
+<details class="code-fold">
+<summary>Ver o código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">desenhar_ishikawa</span>(causas, problema)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display page-columns page-full">
+<div class="page-columns page-full">
+<figure class="figure page-columns page-full">
+<p class="page-columns page-full"><img src="causa-efeito_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img column-page-right" alt="Diagrama de Ishikawa. O problema é ter menos de 7 consultas de pré-natal. As categorias de causas são território, serviço de saúde, informação, renda e trabalho, acolhimento e gestão, com três causas possíveis em cada." width="1056"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="do-diagrama-aos-dados" class="level1">
+<h1>Do diagrama aos dados</h1>
+<p>O próximo passo é perguntar: <strong>quais dessas hipóteses consigo testar, e com que dados?</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Hipótese</th>
+<th>Dá para testar com o SINASC?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Baixa escolaridade</td>
+<td><strong>Sim:</strong> o registro informa os anos de estudo da mãe</td>
+</tr>
+<tr class="even">
+<td>Poucos serviços na cidade</td>
+<td><strong>Em parte:</strong> mostra a diferença entre municípios, não a causa dela</td>
+</tr>
+<tr class="odd">
+<td>Discriminação</td>
+<td><strong>Em parte:</strong> mostra diferenças por cor/raça, não o motivo</td>
+</tr>
+<tr class="even">
+<td>Distância, transporte, trabalho informal</td>
+<td><strong>Não:</strong> exige outra pesquisa</td>
+</tr>
+<tr class="odd">
+<td>Acolhimento e vínculo</td>
+<td><strong>Não:</strong> exige entrevistas ou pesquisa com usuárias</td>
+</tr>
+</tbody>
+</table>
+<p>Uso os nascimentos de 2023 a 2025 do <strong>SINASC/DataSUS</strong>, de mães brancas e negras. É a mesma base do post <a href="../../projetos-R/posts/projeto-prenatal-hasenbalg.html">sobre Hasenbalg e o pré-natal</a>, que mostra também como coletar os dados.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Ver o código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>nascimentos <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"prenatal_municipio.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">menos_de_7 =</span> informados <span class="sc">-</span> sete_ou_mais)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>geral <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(nascimentos<span class="sc">$</span>menos_de_7) <span class="sc">/</span> <span class="fu">sum</span>(nascimentos<span class="sc">$</span>informados)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>br <span class="ot">&lt;-</span> <span class="cf">function</span>(x) <span class="fu">format</span>(<span class="fu">round</span>(x, <span class="dv">1</span>), <span class="at">nsmall =</span> <span class="dv">1</span>, <span class="at">decimal.mark =</span> <span class="st">","</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Mães com menos de 7 consultas:"</span>, <span class="fu">br</span>(geral), <span class="st">"%"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Mães com menos de 7 consultas: 20,6 %</code></pre>
+</div>
+</div>
+<section id="hipótese-1-escolaridade" class="level2">
+<h2 class="anchored" data-anchor-id="hipótese-1-escolaridade">Hipótese 1: escolaridade</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Ver o código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>niveis <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Nenhuma"</span>, <span class="st">"1 a 3 anos"</span>, <span class="st">"4 a 7 anos"</span>, <span class="st">"8 a 11 anos"</span>, <span class="st">"12 anos ou mais"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>nascimentos <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">casos =</span> <span class="fu">sum</span>(menos_de_7), <span class="at">total =</span> <span class="fu">sum</span>(informados), <span class="at">.by =</span> escolaridade) <span class="sc">|&gt;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">escolaridade =</span> niveis[escolaridade],</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>         <span class="at">taxa =</span> <span class="dv">100</span> <span class="sc">*</span> casos <span class="sc">/</span> total,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">parte =</span> <span class="dv">100</span> <span class="sc">*</span> casos <span class="sc">/</span> <span class="fu">sum</span>(casos)) <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(escolaridade, taxa, parte) <span class="sc">|&gt;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">decimal.mark =</span> <span class="st">","</span>),</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Escolaridade da mãe"</span>, <span class="st">"Menos de 7 consultas (%)"</span>,</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                             <span class="st">"Parte de todos os casos (%)"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 27%">
+<col style="width: 34%">
+<col style="width: 38%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Escolaridade da mãe</th>
+<th style="text-align: right;">Menos de 7 consultas (%)</th>
+<th style="text-align: right;">Parte de todos os casos (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Nenhuma</td>
+<td style="text-align: right;">44,1</td>
+<td style="text-align: right;">0,4</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1 a 3 anos</td>
+<td style="text-align: right;">34,1</td>
+<td style="text-align: right;">1,4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">4 a 7 anos</td>
+<td style="text-align: right;">32,9</td>
+<td style="text-align: right;">14,6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">8 a 11 anos</td>
+<td style="text-align: right;">21,5</td>
+<td style="text-align: right;">67,8</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">12 anos ou mais</td>
+<td style="text-align: right;">13,1</td>
+<td style="text-align: right;">15,9</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>A hipótese tem apoio: o percentual cai de 44,1% entre mães sem escolaridade para 13,1% entre as que têm 12 anos ou mais de estudo.</p>
+<p>Mas a última coluna traz um alerta. As mães com <strong>8 a 11 anos de estudo</strong> têm risco intermediário e, ainda assim, concentram <strong>67,8% dos casos</strong>, porque são o grupo mais numeroso. Uma ação voltada só para a baixa escolaridade alcançaria o grupo de maior risco, mas deixaria de fora a maior parte do problema.</p>
+</section>
+<section id="hipótese-2-o-município" class="level2">
+<h2 class="anchored" data-anchor-id="hipótese-2-o-município">Hipótese 2: o município</h2>
+<p>Comparo os municípios com pelo menos 300 nascimentos no período, para evitar percentuais instáveis.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Ver o código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>municipios <span class="ot">&lt;-</span> nascimentos <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">taxa =</span> <span class="dv">100</span> <span class="sc">*</span> <span class="fu">sum</span>(menos_de_7) <span class="sc">/</span> <span class="fu">sum</span>(informados), <span class="at">total =</span> <span class="fu">sum</span>(informados),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>            <span class="at">.by =</span> categoria) <span class="sc">|&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(total <span class="sc">&gt;=</span> <span class="dv">300</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>quartis <span class="ot">&lt;-</span> <span class="fu">quantile</span>(municipios<span class="sc">$</span>taxa, <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="fl">0.5</span>, <span class="fl">0.9</span>))</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(municipios, <span class="fu">aes</span>(taxa)) <span class="sc">+</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">2.5</span>, <span class="at">boundary =</span> <span class="dv">0</span>, <span class="at">fill =</span> <span class="st">"#1F4E79"</span>, <span class="at">colour =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> quartis[[<span class="st">"50%"</span>]], <span class="at">colour =</span> <span class="st">"#C0504D"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> quartis[[<span class="st">"50%"</span>]] <span class="sc">+</span> <span class="dv">1</span>, <span class="at">y =</span> <span class="cn">Inf</span>, <span class="at">vjust =</span> <span class="fl">1.5</span>, <span class="at">hjust =</span> <span class="dv">0</span>, <span class="at">colour =</span> <span class="st">"#C0504D"</span>,</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">label =</span> <span class="fu">paste0</span>(<span class="st">"Metade dos municípios</span><span class="sc">\n</span><span class="st">está abaixo de "</span>, <span class="fu">br</span>(quartis[[<span class="st">"50%"</span>]]), <span class="st">"%"</span>)) <span class="sc">+</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"O município onde a mãe vive faz muita diferença"</span>,</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Municípios segundo o % de mães com menos de 7 consultas, 2023 a 2025"</span>,</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"% de mães com menos de 7 consultas"</span>, <span class="at">y =</span> <span class="st">"Número de municípios"</span>,</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">caption =</span> <span class="st">"Fonte: DataSUS/SINASC. Elaboração própria."</span>) <span class="sc">+</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">panel.grid.minor =</span> <span class="fu">element_blank</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="causa-efeito_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" alt="Histograma dos municípios segundo o percentual de mães com menos de 7 consultas de pré-natal, de 2023 a 2025." width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Ver o código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Municípios analisados:"</span>, <span class="fu">format</span>(<span class="fu">nrow</span>(municipios), <span class="at">big.mark =</span> <span class="st">"."</span>, <span class="at">decimal.mark =</span> <span class="st">","</span>),</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"</span><span class="sc">\n</span><span class="st">10% com menor percentual: até"</span>, <span class="fu">br</span>(quartis[[<span class="st">"10%"</span>]]), <span class="st">"%"</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"</span><span class="sc">\n</span><span class="st">10% com maior percentual: a partir de"</span>, <span class="fu">br</span>(quartis[[<span class="st">"90%"</span>]]), <span class="st">"%"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Municípios analisados: 3.125 
+10% com menor percentual: até 8,9 % 
+10% com maior percentual: a partir de 31,3 %</code></pre>
+</div>
+</div>
+<p>A hipótese também tem apoio. Nos 10% de municípios com melhor resultado, no máximo 8,9% das mães têm menos de 7 consultas. Nos 10% com pior resultado, são 31,3% ou mais.</p>
+<p>O dado mostra <strong>que</strong> o lugar importa, mas não <strong>por quê</strong>. Pode ser falta de profissionais, distância ou gestão. O próximo passo seria cruzar com dados sobre a oferta de serviços.</p>
+</section>
+</section>
+<section id="o-que-o-exercício-mostra" class="level1">
+<h1>O que o exercício mostra</h1>
+<ul>
+<li>O diagrama <strong>abre</strong> o problema. Ele evita que a equipe pare na primeira explicação que aparece.</li>
+<li>Os dados <strong>fecham</strong> a lista. Eles mostram quais hipóteses têm apoio e quais ainda precisam de investigação.</li>
+<li>Nem tudo está no banco de dados. Hipóteses como acolhimento e vínculo dependem de ouvir as pessoas.</li>
+</ul>
+</section>
+<section id="limites" class="level1">
+<h1>Limites</h1>
+<ul>
+<li>As causas do diagrama são hipóteses ilustrativas e não foram levantadas com uma equipe de saúde.</li>
+<li>Os testes mostram <strong>associações</strong>. Escolaridade e município podem refletir outros fatores, como a renda.</li>
+<li>O número de consultas não mede a qualidade do atendimento.</li>
+</ul>
+</section>
+<section id="referências" class="level1">
+<h1>Referências</h1>
+<p>BRASIL. Ministério da Saúde. DataSUS. <a href="http://tabnet.datasus.gov.br/cgi/deftohtm.exe?sinasc/cnv/nvbr.def">Sistema de Informações sobre Nascidos Vivos (SINASC)</a>. Dados finais até 2025.</p>
 
 
+</section>
 
 <a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const a = window.document.createElement('a');
-      a.classList.add('top-right');
-      a.classList.add('quarto-color-scheme-toggle');
-      a.href = "";
-      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      a.appendChild(i);
-      window.document.body.appendChild(a);
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -456,13 +850,14 @@ ul.task-list li input[type="checkbox"] {
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
-        const codeEl = trigger.previousElementSibling.cloneNode(true);
-        for (const childEl of codeEl.children) {
-          if (isCodeAnnotation(childEl)) {
-            childEl.remove();
-          }
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
         }
-        return codeEl.innerText;
+      }
+      return codeEl.innerText;
     }
     const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
       text: getTextToCopy
@@ -482,7 +877,8 @@ ul.task-list li input[type="checkbox"] {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -491,8 +887,69 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
+          if (!link.classList.contains('no-external-icon')) {
+          }
         }
       }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -506,6 +963,7 @@ ul.task-list li input[type="checkbox"] {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -668,44 +1126,54 @@ ul.task-list li input[type="checkbox"] {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          let top = null;
-          let height = null;
-          let parent = null;
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
           if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
             }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
             }
+            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -803,6 +1271,9 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 <footer class="footer">
